@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>المقترح ٤</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="امشِ داخل المقترح ٤ كأنك فيه، مع صور للبيت ومخطط مفروش لكل دور.">
@@ -37,7 +37,7 @@ h1,h2{margin:0;font-weight:600;line-height:1.2;font-size:clamp(24px,4vw,40px);te
 /* walk */
 #tour{background:#1b1713;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 #gl{width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px}
-#gl:focus{outline:none}
+#gl:focus:not(:focus-visible){outline:none}
 #fade{position:absolute;inset:0;background:#1b1713;opacity:0;pointer-events:none;transition:opacity .22s}
 #fade.on{opacity:1}
 #signs{transition:opacity .3s}
@@ -75,7 +75,7 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 #wload span{display:block;width:min(320px,70vw);height:6px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
 #bar{display:block;height:100%;background:#f3e7d2;transform:scaleX(.03);transform-origin:right;transition:transform .3s}
 #list{position:absolute;inset:0;z-index:12;background:rgba(20,15,10,.55);display:grid;align-items:end;justify-items:center;touch-action:auto}
-#list>div{width:min(620px,100%);max-height:82dvh;display:flex;flex-direction:column;background:#efe4d0;color:#241c14;border-radius:18px 18px 0 0;padding:14px 14px 0}
+#list>div{width:min(620px,100%);max-height:82vh;max-height:82dvh;display:flex;flex-direction:column;background:#efe4d0;color:#241c14;border-radius:18px 18px 0 0;padding:14px 14px 0}
 #list header{display:flex;align-items:center;gap:8px;padding-bottom:12px}
 #list header button{height:48px;padding:0 16px;border-radius:10px;background:rgba(255,255,255,.6);font-weight:500}
 #list header [aria-pressed=true]{background:#241c14;color:#fff}
@@ -98,8 +98,8 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 #floors [aria-pressed=true]{background:#241c14;color:#fff}
 #sheet{position:relative;max-width:640px;margin:auto;container-type:inline-size}
 #sheet img{display:block;width:100%;height:auto;border-radius:6px}
-#sheet button{position:absolute;transform:translate(-50%,-50%);background:rgba(255,252,246,.93);border-radius:7px;padding:.35em .6em;font-size:clamp(11px,2.5cqw,15px);line-height:1.25;font-weight:600;text-align:center;box-shadow:0 1px 6px rgba(60,40,20,.3);white-space:nowrap}
-#sheet .tiny{font-size:clamp(11px,2.1cqw,13px)}
+#sheet button{position:absolute;transform:translate(-50%,-50%);background:rgba(255,252,246,.93);border-radius:7px;padding:.35em .6em;font-size:clamp(11px,2.5vw,15px);font-size:clamp(11px,2.5cqw,15px);line-height:1.25;font-weight:600;text-align:center;box-shadow:0 1px 6px rgba(60,40,20,.3);white-space:nowrap}
+#sheet .tiny{font-size:clamp(11px,2.1vw,13px);font-size:clamp(11px,2.1cqw,13px)}
 @container(max-width:560px){#sheet button{padding:.2em .5em}#sheet .tiny small{display:none}}
 #sheet button::after{content:'';position:absolute;inset:-8px}
 #sheet small{display:block;font-weight:400;font-size:.88em;color:#5c4b38;direction:ltr}
@@ -133,17 +133,17 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
     <canvas id="gl" tabindex="0" aria-label="امشِ داخل البيت: اضغط على الأرض أو استخدم الأسهم"></canvas>
     <div id="signs"></div>
     <div id="where" aria-live="polite"><h2 id="name"></h2><p id="floor"></p></div>
-    <button id="map" aria-label="افتح المخطط"><img alt=""><svg viewBox="0 0 176 306"><path id="cone" fill="#c2501e" fill-opacity=".7"/><circle id="dot" r="7" fill="#c2501e" stroke="#fff" stroke-width="3"/></svg></button>
+    <button id="map" disabled aria-label="افتح المخطط"><img alt=""><svg viewBox="0 0 176 306"><path id="cone" fill="#c2501e" fill-opacity=".7"/><circle id="dot" r="7" fill="#c2501e" stroke="#fff" stroke-width="3"/></svg></button>
     <div id="stick"><div id="knob"></div></div>
     <div id="cross" hidden></div>
     <div id="hint" hidden>
       <p class="t">المس الأرض وتمشي لها</p><p class="t">اسحب الصورة عشان تشوف حولك، والدائرة على اليسار للمشي بإصبعك.</p>
       <p class="m m1"><span dir="ltr"><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span> أو الأسهم للمشي</p><p class="m">اسحب بالماوس عشان تشوف حولك، أو اضغط على الأرض وتمشي لها. <kbd>Shift</kbd> أسرع.</p>
     </div>
-    <div id="tools"><button id="free">نظر حر بالماوس</button><button class="pill" id="rooms">الغرف</button></div>
-    <div id="fade"></div><div id="busy" hidden>لحظة، نجهّز الغرفة…</div>
+    <div id="tools"><button id="free" disabled aria-label="نظر حر بالماوس، اضغط Escape للخروج">نظر حر بالماوس</button><button class="pill" id="rooms" aria-haspopup="dialog" aria-controls="list" disabled>الغرف</button></div>
+    <div id="fade"></div><div id="busy" role="status" hidden>لحظة، نجهّز الغرفة…</div>
     <div id="wload" role="progressbar" aria-label="تحميل البيت" aria-valuemin="0" aria-valuemax="100"><div><p>نجهّز لك البيت…</p><span><i id="bar"></i></span></div></div>
-    <div id="list" role="dialog" aria-label="الغرف" hidden><div><header><button data-lv="0">الدور الأرضي</button><button data-lv="1">الدور الأول</button><button id="shut" aria-label="إغلاق">×</button></header><div id="pick"></div></div></div>
+    <div id="list" role="dialog" aria-modal="true" aria-label="الغرف" hidden><div><header><button data-lv="0">الدور الأرضي</button><button data-lv="1">الدور الأول</button><button id="shut" aria-label="إغلاق">×</button></header><div id="pick"></div></div></div>
   </section>
   <section id="plan" hidden>
     <div id="floors"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button></div>

@@ -22,28 +22,41 @@ $('prev').onclick = () => go(shot - 1); $('next').onclick = () => go(shot + 1); 
 addEventListener('keydown', e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (mode === 'out' && s) { e.preventDefault(); go(shot + s); } });
 
 // -------------------------------------------------------------------- walk
-let script;
+let script, request = 0;
 const fetchWalk = () => script ||= new Promise((ok, no) => { const s = el('script', { src: 'walk.js', onload: ok, onerror: () => { script = null; s.remove(); no(new Error('walk.js')); } }); document.head.append(s); });
 const hash = h => { if (location.hash !== h) history.replaceState(history.state, '', h); };
 const links = id => (rooms[id]?.to || []).map(t => t.id);
-function failed(e) { console.warn('walk:', e?.message || e); if (mode !== 'tour') return; set('out', true); $('note').hidden = false; }
+function failed(e) { console.warn('walk:', e?.message || e); if (mode !== 'tour') return; if (!$('list').hidden) closed(); set('out', true); $('note').hidden = false; }
 async function walk(id) {
-  room = id; $('note').hidden = true;
-  try { await fetchWalk(); if (mode !== 'tour') return; await window.Walk.open(id, { data: 'data/', links, fail: failed, room: r => { room = r; if (mode === 'tour') hash('#' + r); } }); if (mode !== 'tour') window.Walk.close(); } catch (e) { failed(e); }
+  const current = ++request; room = id; $('note').hidden = true;
+  try {
+    await fetchWalk(); if (current !== request || mode !== 'tour') return;
+    await window.Walk.open(id, { data: 'data/', links, fail: failed, room: r => { if (mode === 'tour') { room = r; hash('#' + r); } } });
+    if (current === request && mode === 'tour' && history.state?.list) list();
+  } catch (e) { if (current === request) failed(e); }
 }
 $('again').onclick = () => enter(room || 'gate'); $('hide').onclick = () => { $('note').hidden = true; };
 
 // list of rooms: opening it adds a history step, so the phone's back button closes it
-let after = null;
+let after = null, closing = false;
 function list() {
+  if (!window.Walk?.ready || !$('list').hidden) return;
+  window.Walk.stop();
   const h = window.Walk?.w?.rooms || rooms; let f = 0;
   const show = () => { $('pick').replaceChildren(...Object.entries(h).filter(([id, r]) => (r.level ?? r.floor) === f && rooms[id]).map(([id, r]) => { const b = el('button', {}, el('b', { textContent: r.ar })); if (r.size) b.append(el('small', { textContent: r.size })); if (id === room) b.setAttribute('aria-current', 'true'); b.onclick = () => shut(() => window.Walk.jump(id)); return b; })); document.querySelectorAll('#list [data-lv]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.lv === f))); $('pick').scrollTop = 0; };
-  f = (h[room]?.level ?? rooms[room]?.floor) || 0; document.querySelectorAll('#list [data-lv]').forEach(b => { b.onclick = () => { f = +b.dataset.lv; show(); }; }); show(); $('list').hidden = false; history.pushState({ list: 1 }, '', location.hash); $('shut').focus({ preventScroll: true });
+  f = (h[room]?.level ?? rooms[room]?.floor) || 0; document.querySelectorAll('#list [data-lv]').forEach(b => { b.onclick = () => { f = +b.dataset.lv; show(); }; }); show(); $('list').hidden = false; if (!history.state?.list) history.pushState({ list: 1 }, '', location.hash); $('shut').focus({ preventScroll: true });
 }
-const shut = f => { after = f || null; if (history.state?.list) history.back(); else closed(); };
-const closed = () => { $('list').hidden = true; const f = after; after = null; $('gl').focus({ preventScroll: true }); f?.(); };
+const shut = f => { if (closing) return; closing = true; after = f || null; if (history.state?.list) history.back(); else closed()?.(); };
+const closed = () => { $('list').hidden = true; closing = false; const f = after; after = null; $(f ? 'gl' : 'rooms').focus({ preventScroll: true }); return f; };
 $('rooms').onclick = list; $('shut').onclick = () => shut(); $('list').onclick = e => { if (e.target === $('list')) shut(); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && !$('list').hidden) shut(); });
+addEventListener('keydown', e => {
+  if ($('list').hidden) return;
+  if (e.key === 'Escape') shut();
+  if (e.key === 'Tab') {
+    const buttons = [...$('list').querySelectorAll('button')], i = buttons.indexOf(document.activeElement);
+    e.preventDefault(); buttons[(i + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
+  }
+});
 
 // -------------------------------------------------------------------- plan
 function plan(f) {
@@ -66,8 +79,14 @@ function set(m, swap) {
 function enter(id) { room = id; set('tour'); walk(id); }
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => { const m = b.dataset.mode; if (m === mode) return; if (m === 'tour') return enter(room || 'gate'); if (m === 'plan') plan(room ? rooms[room]?.floor || 0 : planFloor); set(m); }; });
 const route = () => {
-  if (!$('list').hidden) return closed(); const h = location.hash.slice(1);
-  if (rooms[h]) { if (mode !== 'tour' || room !== h) enter(h); } else if (h === 'plan') { plan(planFloor); set('plan'); } else set('out', true);
+  const h = location.hash.slice(1);
+  if (!$('list').hidden && !history.state?.list) {
+    const choose = closed(); if (choose && mode === 'tour' && h === room) return choose();
+  }
+  if (Object.prototype.hasOwnProperty.call(rooms, h)) {
+    if (mode !== 'tour' || room !== h) enter(h);
+    else if (history.state?.list) list();
+  } else if (h === 'plan') { plan(planFloor); set('plan'); } else set('out', true);
 };
-addEventListener('popstate', route); route();
+addEventListener('popstate', route); addEventListener('hashchange', route); route();
 }
