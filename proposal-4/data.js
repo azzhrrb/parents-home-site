@@ -224,7 +224,6 @@ const DATA = {
      "face": 108
     }
    ],
-   "soon": true,
    "size": "5.90 × 3.00 م",
    "label": [
     12,
@@ -368,7 +367,6 @@ const DATA = {
      "face": 165
     }
    ],
-   "soon": true,
    "size": "5.90 × 3.00 م",
    "label": [
     11.6,
@@ -531,7 +529,6 @@ const DATA = {
      "face": 40
     }
    ],
-   "soon": true,
    "size": "4.60 × 4.00 م",
    "label": [
     8.4,
@@ -712,7 +709,6 @@ const DATA = {
      "face": 60
     }
    ],
-   "soon": true,
    "size": "5.90 × 4.60 م",
    "label": [
     11.85,
