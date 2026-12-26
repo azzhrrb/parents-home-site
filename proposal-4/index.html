@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>المقترح ٤</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="جولة واقعية داخل المقترح ٤: صور خارجية، غرف بزاوية ٣٦٠ درجة، ومخطط مفروش لكل دور.">
+<meta property="og:title" content="المقترح ٤"><meta property="og:image" content="https://azzhrrb.github.io/parents-home-site/proposal-4/img/front.jpg">
+<link rel="icon" href="data:,">
+<link rel="preload" as="image" href="img/front.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#1b1713;color:#fff;font:16px/1.5 'IBM Plex Sans Arabic','Geeza Pro',Tahoma,sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #ffd79a;outline-offset:2px}
+[hidden]{display:none!important}
+main{position:fixed;inset:0;overflow:hidden}
+section{position:absolute;inset:0}
+nav{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;padding:4px;border-radius:14px;background:rgba(27,23,19,.78);backdrop-filter:blur(14px)}
+nav button{padding:0 18px;height:44px;border-radius:10px;white-space:nowrap;font-weight:500}
+nav [aria-pressed=true]{background:#f3e7d2;color:#241c14}
+/* exterior */
+#reel{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+#reel::-webkit-scrollbar{display:none}
+#reel figure{flex:0 0 100%;height:100%;margin:0;scroll-snap-align:center;position:relative;overflow:hidden}
+#reel img{width:100%;height:100%;object-fit:cover;object-position:var(--p,50%) 50%;display:block}
+.foot{position:absolute;inset-inline:0;bottom:0;padding:90px 20px calc(20px + env(safe-area-inset-bottom));display:flex;align-items:end;justify-content:space-between;gap:16px;background:linear-gradient(transparent,rgba(20,15,10,.72));pointer-events:none}
+.foot>*{pointer-events:auto}
+h1,h2{margin:0;font-weight:600;line-height:1.2;font-size:clamp(24px,4vw,40px);text-wrap:balance}
+.foot p{margin:2px 0 0;color:#eadfce}
+.row{display:flex;gap:8px;flex:none}
+.pill{min-width:48px;height:48px;padding:0 18px;border-radius:12px;background:#f3e7d2;color:#241c14;font-weight:600}
+.sq{width:48px;height:48px;border-radius:12px;background:rgba(27,23,19,.78);display:grid;place-items:center}
+.sq svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* tour */
+#gl{width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+#fade{position:absolute;inset:0;background:#1b1713;opacity:0;pointer-events:none;transition:opacity .22s}
+#fade.on{opacity:1}
+.spot{position:absolute;top:0;left:0;display:grid;justify-items:center;gap:6px;will-change:transform}
+.spot i{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.28);border:3px solid #fff;box-shadow:0 2px 12px rgba(0,0,0,.4);display:grid;place-items:center}
+.spot i svg{width:20px;height:20px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.spot b{font-weight:500;font-size:14px;line-height:1;background:rgba(27,23,19,.82);padding:7px 10px;border-radius:8px;white-space:nowrap}
+.spot:hover i{background:rgba(255,255,255,.6)}
+#map{position:relative;flex:none;width:92px;border-radius:12px;overflow:hidden;background:#d9cbb0;box-shadow:0 4px 18px rgba(0,0,0,.4);border:2px solid #f3e7d2}
+#map img{display:block;width:100%;aspect-ratio:264/459}
+#map svg{position:absolute;inset:0;width:100%;height:100%}
+#load{position:absolute;top:calc(76px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:rgba(27,23,19,.8);padding:6px 14px;border-radius:10px;font-size:14px;white-space:nowrap}
+/* plan */
+#plan{overflow:auto;background:#cdbd9f;color:#241c14;padding:calc(76px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
+#floors{display:flex;justify-content:center;gap:8px;margin-bottom:12px}
+#floors button{height:44px;padding:0 20px;border-radius:10px;background:rgba(255,255,255,.45);font-weight:500}
+#floors [aria-pressed=true]{background:#241c14;color:#fff}
+#sheet{position:relative;max-width:640px;margin:auto;container-type:inline-size}
+#sheet img{display:block;width:100%;height:auto;border-radius:6px}
+#sheet button{position:absolute;transform:translate(-50%,-50%);background:rgba(255,252,246,.93);border-radius:7px;padding:.35em .6em;font-size:clamp(11px,2.5cqw,15px);line-height:1.25;font-weight:600;text-align:center;box-shadow:0 1px 6px rgba(60,40,20,.3);white-space:nowrap}
+#sheet .tiny{font-size:clamp(11px,2.1cqw,13px)}
+@container(max-width:560px){#sheet button{padding:.2em .5em}#sheet .tiny small{display:none}}
+#sheet button::after{content:'';position:absolute;inset:-8px}
+#sheet small{display:block;font-weight:400;font-size:.88em;color:#5c4b38;direction:ltr}
+#sheet button:hover{background:#241c14;color:#fff}#sheet button:hover small{color:#eadfce}#sheet button:disabled{opacity:.62;pointer-events:none}
+#plan p{max-width:640px;margin:14px auto 0;font-size:14px;color:#4c3d2c}
+@media(min-width:900px){#map{width:128px}.foot{padding-inline:32px}}
+@media(max-width:420px){nav button{padding:0 14px}.pill{padding:0 12px}.foot p{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav aria-label="طريقة العرض">
+  <button data-mode="out" aria-pressed="true">من الخارج</button>
+  <button data-mode="tour" aria-pressed="false">جولة داخلية</button>
+  <button data-mode="plan" aria-pressed="false">المخطط</button>
+</nav>
+<main>
+  <section id="out">
+    <div id="reel" tabindex="0" aria-label="صور البيت من الخارج"></div>
+    <div class="foot">
+      <div><h1>المقترح ٤</h1><p id="cap"></p></div>
+      <div class="row">
+        <button class="sq" id="prev" aria-label="الصورة السابقة"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+        <button class="sq" id="next" aria-label="الصورة التالية"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <button class="pill" id="enter">ادخل البيت</button>
+      </div>
+    </div>
+  </section>
+  <section id="tour" hidden>
+    <canvas id="gl" tabindex="0" aria-label="صورة ٣٦٠ درجة، اسحب للنظر حولك"></canvas>
+    <div id="spots"></div><div id="fade"></div><button id="load" hidden>يتم التحميل…</button>
+    <div class="foot">
+      <div><h2 id="name"></h2><p id="floor"></p></div>
+      <button id="map" aria-label="افتح المخطط"><img alt=""><svg viewBox="0 0 176 306"><path id="cone" fill="#c2501e" fill-opacity=".7"/><circle id="dot" r="7" fill="#c2501e" stroke="#fff" stroke-width="3"/></svg></button>
+    </div>
+  </section>
+  <section id="plan" hidden>
+    <div id="floors"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button></div>
+    <div id="sheet"></div>
+    <p>الغرف والجدران والأبواب والمقاسات من مخطط المكتب. النوافذ والارتفاعات والتشطيب والأثاث والواجهة تصوّر للتوضيح، لأنها غير موجودة في المخطط.</p>
+  </section>
+</main>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
