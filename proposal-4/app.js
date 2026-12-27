@@ -9,12 +9,12 @@ let mode = 'out', room = null, planFloor = 0;
 // ---------------------------------------------------------------- pictures
 stills.forEach((s, i) => {
   // upright phones get a crop around the best part (.p), small wide screens a lighter file (.m)
-  const img = el('img', { alt: s.ar, loading: i ? 'lazy' : 'eager', decoding: 'async', sizes: 'max(100vw, 160vh)', srcset: `img/${s.id}.m.webp 1360w, img/${s.id}.webp 2400w`, src: `img/${s.id}.webp` });
+  const img = el('img', { alt: s.ar, loading: i ? 'lazy' : 'eager', decoding: 'async', sizes: 'max(100vw, 160vh)', srcset: `img/${s.id}.m.webp 1200w, img/${s.id}.webp 1920w`, src: `img/${s.id}.webp` });
   const f = el('figure', {}, el('picture', {}, el('source', { media: '(max-aspect-ratio: 3/5)', srcset: `img/${s.id}.p.webp` }), img));
   f.style.setProperty('--p', (s.focus ?? 50) + '%'); $('reel').append(f);
 });
 let shot = 0;
-const caption = () => { $('cap').textContent = `${stills[shot].ar} · ${ar(shot + 1)}\u00a0من\u00a0${ar(stills.length)}`; };
+const caption = () => { $('cap').replaceChildren(stills[shot].ar + ' ', el('span', { textContent: `${ar(shot + 1)} من ${ar(stills.length)}` })); };
 const go = i => { shot = (i + stills.length) % stills.length; $('reel').children[shot].scrollIntoView({ behavior: still ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); caption(); };
 const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { shot = [...$('reel').children].indexOf(e.target); caption(); } }), { root: $('reel'), threshold: .6 });
 [...$('reel').children].forEach(f => seen.observe(f)); caption();
