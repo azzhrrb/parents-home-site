@@ -38,6 +38,7 @@ h1,h2{margin:0;font-weight:600;line-height:1.2;font-size:clamp(24px,4vw,40px);te
 #tour{background:#1b1713;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 #gl{width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px}
 #gl:focus:not(:focus-visible){outline:none}
+@media(pointer:coarse){#gl:focus{outline:none}}
 #fade{position:absolute;inset:0;background:#1b1713;opacity:0;pointer-events:none;transition:opacity .22s}
 #fade.on{opacity:1}
 #signs{transition:opacity .3s}
