@@ -14,8 +14,6 @@ const SOURCES = [['سعر متر البناء والعمالة', 'https://arblan
   ['أسعار المصاعد', 'https://liftscompany.com/elevator-prices/', 1], ['صيانة المصاعد', 'https://oriental-design.sa/services/elevator-maintenance/', 1]];
 // a contractor's price for the finished building, SAR per built m2: basic and medium finish, with tax, air conditioning, boundary wall and tank (first source above)
 const TURNKEY = [2130, 2810];
-const AID = [['برنامج الدعم السكني في الصندوق', 'https://redf.gov.sa/product/برنامج-الدعم-السكني'], ['البناء الذاتي في الصندوق', 'https://redf.gov.sa/product/البناء-الذاتي'], ['تمويل بنك ساب المدعوم', 'https://www.sab.com/ar/personal/finance/home-finance-products/ministry-products/government-subsides-product/subsidized-self-construction/'],
-  ['جدول الدعم الشهري', 'https://kss.sa/residential-support-matrix/'], ['خبر التغيير في يناير', 'https://alamlsa.com/housing-support-update-2027/'], ['لم يؤكده الصندوق', 'https://www.naseemnews.com/news/ksa-news/4210']];
 const CSS = `
 .c-root{max-width:900px;margin:0 auto;color:#241c14;font:16px/1.5 'IBM Plex Sans Arabic','Geeza Pro',Tahoma,sans-serif;font-variant-numeric:tabular-nums;direction:rtl;text-align:start}
 :where(.c-root *){box-sizing:border-box;min-width:0}:where(.c-root button){font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
@@ -57,7 +55,7 @@ const CSS = `
 .c-hd{display:grid;gap:0 14px;position:sticky;top:-6px;color:#5c4b38;font-size:14px;margin-top:14px}.c-hd span{text-align:end}.c-hd span:first-child{grid-column:3}}
 @media(prefers-reduced-motion:reduce){.c-root *,.c-root ::before{transition:none!important}}`;
 let scope = 'build';
-// the loan: 20 years. The family expects the first 500 thousand free of profit; no public source confirms such an offer today, so everything is shown with and without it. The rate on the rest is a starting assumption, not an offer. amount null = the whole likely price
+// the loan: 20 years, the first 500 thousand free of profit (the family confirmed this support on 30 Dec 2026). The rate on the rest is a starting assumption, not an offer. amount null = the whole likely price
 const loan = { amount: null, rate: 5.5 }, YEARS = 20, FREE = 500;
 const monthly = (a, rate, years) => { const m = rate / 1200, n = years * 12; return m ? a * m / (1 - (1 + m) ** -n) : a / n; };       // equal payments, profit on the remaining balance only
 // what the bank costs for a price of p thousand: [monthly payment, profit, everything], free = thousand SAR carrying no profit
@@ -90,11 +88,10 @@ function differ(sc) {
 function show(el, ver) {
   const home = COSTS[ver], all = ORDER.filter(v => COSTS[v]); if (!home) { el.textContent = ''; return; }
   if (!document.getElementById('c-css')) { const s = document.createElement('style'); s.id = 'c-css'; s.textContent = CSS; document.head.append(s); }
-  const d = home[scope], build = scope === 'build', full = home.full, extra = full.total[1] - home.build.total[1], t = d.total, per = Math.round(t[1] * 1000 / home.q.built);
+  const d = home[scope], build = scope === 'build', full = home.full, t = d.total, per = Math.round(t[1] * 1000 / home.q.built);
   const save = d.cuts.reduce((a, c) => a + c[2], 0), later = d.keep - d.after;
   // largest group first, the reserve last. Shares and prices per m2 are split so that they add up too
   const G = [...d.groups].sort((a, b) => !a.lines.length - !b.lines.length || b.sum[1] - a.sum[1]), likely = G.map(g => g.sum[1]), share = split(likely, 100), perM = split(likely, per), big = Math.max(...likely);
-  const lines = G.flatMap(g => g.lines), add = q => lines.filter(q).reduce((a, l) => a + l[4], 0), known = add(l => l[6]), guess = add(l => !l[6]), reserve = t[1] - known - guess;
   const far = [['البناء فقط', home.build.total[1]], ['مع الأثاث والمطبخ', full.total[1]], ['بعد التوفير الدائم', full.keep], ['المدفوع الآن بعد التوفير والتأجيل', full.after]];
   // the summary compares the versions: one scale for the totals, one for the groups
   const tone = v => 'c-v' + ORDER.indexOf(v), wide = Math.max(CAP * 1.05, ...all.map(v => COSTS[v].full.total[1])), part = (v, g) => COSTS[v][scope].groups.find(x => x.name === g)?.sum[1] ?? 0;
@@ -103,61 +100,47 @@ function show(el, ver) {
   el.innerHTML = `<div class="c-root">
 <div class="c-seg" role="group" aria-label="ما الذي يشمله الرقم" style="--i:${build ? 0 : 1}">${[['build', 'البناء فقط'], ['full', 'مع الأثاث والمطبخ']].map(([k, n]) => `<button data-s="${k}" aria-pressed="${k === scope}">${n}</button>`).join('')}</div>
 <div class="c-page"><h2>${build ? 'تكلفة البناء' : 'التكلفة مع الأثاث والمطبخ'}، ${nameOf(ver)}</h2><p class="c-big">${sar(t[1])} <small>ريال</small></p>
-<p class="c-soft">هذا التقدير المرجّح. يصبح ${sar(t[0])} إذا جاءت كل البنود بأقل سعر، و${sar(t[2])} إذا جاءت كلها بأعلى سعر.</p>
-<p class="c-soft">مساحة البناء ${ar(home.q.built)} م²${home.lift ? '، ومعها مصعد' : '، دون مصعد'}. ${build ? `إضافة الأثاث والمطبخ والتصميم الداخلي ومراقب الموقع تزيد نحو ${sar(extra)} ريال.` : `من المبلغ نحو ${sar(extra)} ريال للأثاث والمطبخ والتصميم الداخلي ومراقب الموقع.`}</p>
-<h2>الملخص</h2><p class="c-soft">الشريط الغامق للبناء، والفاتح للأثاث والمطبخ.</p>
+<p class="c-soft">تقدير، من ${sar(t[0])} إلى ${sar(t[2])}</p>
+
+<h2>الملخص</h2>
 <div class="c-chart"><div class="c-cap" style="inset-inline-start:${CAP / wide * 100}%"><span>حد المليون</span></div>
 ${all.map(v => { const b = COSTS[v].build.total[1], f = COSTS[v].full.total[1]; return `<div class="c-bar ${tone(v)}" data-bar="${v}"><p><span>${nameOf(v)}</span><strong>${sar(f)}</strong></p><div class="c-fill" aria-hidden="true"><i style="width:${b / wide * 100}%"></i><i style="width:${(f - b) / wide * 100}%"></i></div><p class="c-soft"><span>البناء ${sar(b)}، والأثاث والمطبخ ${sar(f - b)}</span></p></div>`; }).join('')}</div>
 <div class="c-tab" style="${all.length < 2 ? 'grid-template-columns:1fr 1fr' : ''}"><span></span>${all.map(v => `<span class="${tone(v)}"><i class="c-dot"></i>${nameOf(v)}</span>`).join('')}
-${[['المساحة', v => ar(COSTS[v].q.built) + '\u00a0م²', 'area'], [build ? 'سعر متر البناء' : 'سعر المتر مع الأثاث', v => ar(Math.round(COSTS[v][scope].total[1] * 1000 / COSTS[v].q.built)), 'per'], ['القسط الشهري دون دعم', null, 'm0'], ['القسط إذا ثبت دعم ٥٠٠ ألف', null, 'm1'], ['المجموع مع أرباح البنك، دون دعم', null, 'a0'], ['المجموع إذا ثبت الدعم', null, 'a1']].map(([n, f, k]) => `<span>${n}</span>${all.map(v => `<span data-t="${k}" data-v2="${v}">${f ? f(v) : ''}</span>`).join('')}`).join('')}</div>
-<p class="c-soft">بالريال، على ${ar(YEARS)} سنة. دعم الـ٥٠٠ ألف غير مؤكد، والتفاصيل في قسم التمويل.</p>
+${[['المساحة', v => ar(COSTS[v].q.built) + '\u00a0م²', 'area'], [build ? 'سعر متر البناء' : 'سعر المتر مع الأثاث', v => ar(Math.round(COSTS[v][scope].total[1] * 1000 / COSTS[v].q.built)), 'per'], ['القسط الشهري', null, 'm'], ['المجموع مع أرباح البنك', null, 'a']].map(([n, f, k]) => `<span>${n}</span>${all.map(v => `<span data-t="${k}" data-v2="${v}">${f ? f(v) : ''}</span>`).join('')}`).join('')}</div>
 <h2>أين يذهب المال؟</h2><p class="c-soft">${all.map(v => `<span class="${tone(v)}"><i class="c-dot"></i>${nameOf(v)}</span>`).join('&emsp;')}</p>
 <div style="margin-top:8px">${names.map(g => `<div class="c-pair" data-p><b>${g}</b>${all.map(v => { const x = part(v, g); return `<i class="${tone(v)}" style="width:${x / tall * 100}%"></i><span>${x ? sar(x) : 'لا يوجد'}</span>`; }).join('')}</div>`).join('')}</div>
-<h2>كل البنود</h2><p class="c-soft">بالريال. الرقم الكبير هو المرجّح، ومعه الأقل والأعلى. كلمة «افتراض» تعني أن السعر تقدير منا، والباقي يستند جزء منه إلى أسعار منشورة.</p>
+<h2>كل البنود</h2>
 <div class="c-list"><div class="c-hd" aria-hidden="true">${LEVEL.map(n => `<span>${n}</span>`).join('')}</div>
 ${G.map((g, i) => `<div class="c-g" data-g="${g.name}"><h3>${g.name} <small>${ar(share[i])}٪، ${ar(perM[i])} للمتر</small></h3><strong>${sar(g.sum[1])}</strong>${span(g.sum)}<span class="c-share" aria-hidden="true"><i style="width:${g.sum[1] / big * 100}%"></i></span></div>
 ${g.lines.map(l => `<div class="c-r" data-l="${l[0]}"><b>${l[1]}</b><small>${why(ver, l[2], l[4])}${l[6] ? '' : '، <em>افتراض</em>'}</small><strong>${sar(l[4])}</strong>${span(l.slice(3, 6))}</div>`).join('')}
-${g.lines.length ? '' : `<p class="c-soft">لما لا نتوقعه، مثل الصخر أو ارتفاع الأسعار. ${ar(RESERVE[1])}٪ من كل البنود عدا التكييف${build ? '' : ' والمطبخ والأثاث'}، و${ar(RESERVE[0])}٪ في الأقل و${ar(RESERVE[2])}٪ في الأعلى. <em style="font-style:normal;color:#a03c14">افتراض</em></p>`}`).join('')}
+${g.lines.length ? '' : `<p class="c-soft">${ar(RESERVE[1])}٪ من البنود، <em style="font-style:normal;color:#a03c14">افتراض</em></p>`}`).join('')}
 <div class="c-r c-sum" data-all><b>المجموع</b><strong>${sar(t[1])}</strong>${span(t)}</div></div>
-<h2>كم يبعد عن المليون؟</h2><p class="c-soft">حد المليون يشمل المكيفات والمطبخ والأثاث.</p>
+<h2>كم يبعد عن المليون؟</h2>
 ${far.map(([n, x]) => row(`${n}: ${sar(x)}`, '', `${x > CAP ? 'فوق الحد' : 'تحت الحد'} بـ ${sar(Math.abs(x - CAP))}`, 'data-f', x > CAP ? 'c-no' : 'c-ok')).join('')}
-<h2>لو نفّذه مقاول تسليم مفتاح؟</h2><p class="c-soft">تقديرنا يفترض أنكم تشترون المواد وتديرون العمال بأنفسكم. هذه أسعار منشورة للبناء مع الضريبة والتكييف والسور والخزان، دون أثاث${home.lift ? ' ودون ذكر المصعد' : ''}.</p>
+<h2>لو نفّذه مقاول تسليم مفتاح؟</h2><p class="c-soft">دون أثاث${home.lift ? ' ودون ذكر المصعد' : ''}</p>
 ${[['تشطيب اقتصادي', 0], ['تشطيب متوسط', 1]].map(([n, i]) => row(n, `${ar(TURNKEY[i])} ريال للمتر`, near(TURNKEY[i] * home.q.built, 1000), 'data-m')).join('')}
-<h2>التمويل</h2><p class="c-soft">السداد على ${ar(YEARS)} سنة. النسبة افتراض منا وليست عرضًا من بنك، فغيّروها حسب العرض.</p>
+<h2>التمويل</h2><p class="c-soft">${ar(YEARS)} سنة، أول ${ar(FREE)} ألف دون أرباح</p>
 ${[['amount', 'مبلغ التمويل'], ['rate', 'النسبة السنوية']].map(([k, n]) => `<label class="c-slide"><span>${n}</span><output data-o="${k}"></output><input type="range" data-n="${k}" aria-label="${n}"></label>`).join('')}
-<div class="c-tab"><span></span><span>دون دعم</span><span>مع دعم ٥٠٠ ألف</span>${[['month', 'القسط الشهري'], ['profit', 'أرباح البنك'], ['all', 'التكلفة مع الأرباح']].map(([k, n]) => `<span>${n}</span><span data-k="${k}0"></span><span data-k="${k}1"></span>`).join('')}</div><p class="c-soft" data-k="own"></p>
-<h2>هل أول ٥٠٠ ألف دون أرباح؟</h2><p>لم نجد ما يؤكده اليوم. لا تعتمدوا عليه قبل موافقة مكتوبة.</p>
-<ul class="c-as"><li>صندوق التنمية العقارية يعرض الآن أحد خيارين: منحة ١٠٠ أو ١٥٠ ألف ريال، أو دعمًا شهريًا لا يزيد مجموعه على ٣٢٤ ألفًا. والمبلغ حسب صافي الراتب.</li>
-<li>أرباح ٥٠٠ ألف على ${ar(YEARS)} سنة نحو <span data-k="gap"></span> ريال شهريًا. والدعم الشهري في جدول ٢٠٢٣ يبدأ من ١٬٣٥٠ ريالًا لراتب ٣٬٠٠٠، وينزل إلى ٤١٦ لراتب فوق ١٠٬٠٠٠. أي أنه يغطي في الغالب جزءًا من الأرباح فقط.</li>
-<li>بنك ساب ما زال يعرض تمويل بناء ذاتي «مدعوم الأرباح» حتى ٥٠٠ ألف لمستفيدي الصندوق. الصفحة لا تقول إن الدعم يغطي الأرباح كلها.</li>
-<li>تنشر مواقع عقارية أن الدعم الشهري يتوقف للطلبات الجديدة من ١ يناير ٢٠٢٧، وأن المنحة تنخفض إلى ١٠٠ أو ٥٠ ألفًا ولا تُعطى لتمويل فوق ٩٠٠ ألف. لم نجد إعلانًا من الصندوق يؤكد ذلك.</li>
-<li>إن كانت لديكم موافقة موقّعة سابقة فقد تختلف شروطها. رقم الصندوق ١٩٩٠٨٨.</li></ul>
-<div class="c-links">${AID.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
-${dif.length ? `<h2>الفرق بين النسختين</h2><p class="c-soft">${build ? 'البناء فقط.' : 'مع الأثاث والمطبخ.'} الفروق في ${nameOf(ORDER[1])} مقارنة بـ${nameOf(ORDER[0])}.</p>
+<div style="margin-top:14px">${[['month', 'القسط الشهري'], ['profit', 'أرباح البنك'], ['all', 'التكلفة مع الأرباح']].map(([k, n]) => row(n, '', `<span data-k="${k}"></span>`)).join('')}</div>
+${dif.length ? `<h2>الفرق بين النسختين</h2>
 ${all.map(v => row(nameOf(v) + (COSTS[v].lift ? '، مع مصعد' : '، دون مصعد'), `من ${sar(COSTS[v][scope].total[0])} إلى ${sar(COSTS[v][scope].total[2])}`, sar(COSTS[v][scope].total[1]), `data-v="${v}"`)).join('')}
 ${dif.map(x => row(x[0], x[2], signed(x[1]), 'data-d')).join('')}
 <div class="c-r c-sum" style="margin-top:0"><b>الفرق كله</b><strong data-gap>${signed(gap)}</strong></div>` : ''}
-<h2>كيف يمكن التوفير؟</h2><p class="c-soft">من التقدير المرجّح لهذه النسخة.</p>
-${d.cuts.map(c => row(c[0], c[1] === 'later' ? 'يُدفع لاحقًا، وليس توفيرًا نهائيًا' : '', sar(c[2]), 'data-c')).join('')}
+<h2>كيف يمكن التوفير؟</h2>
+${d.cuts.map(c => row(c[0], c[1] === 'later' ? 'يُدفع لاحقًا' : '', sar(c[2]), 'data-c')).join('')}
 <div class="c-r c-sum" style="margin-top:0"><b>التكلفة بعد التوفير كله</b><small>أقل بـ ${sar(save)}${later ? `، منها ${sar(later)} مؤجلة` : ''}</small><strong data-after>${sar(d.after)}</strong></div>
-<p class="c-soft">تصغير البيت يخفض أيضًا: كل ١٠ م² أقل في الدور الأول تخفض نحو ${sar(d.per10)} ريال.</p>${home.note ? `<p class="c-soft">${home.note}</p>` : ''}
-<h2>ما الذي افترضناه؟</h2>
-${[['بنود يستند جزء منها على الأقل إلى سعر منشور أو صرف فعلي في فيلا مشابهة', known], ['بنود سعرها افتراض منا', guess], ['الاحتياطي', reserve]].map(([n, x]) => row(n, '', sar(x), 'data-b')).join('')}
-<ul class="c-as"><li>الكميات كلها تقدير من المخطط، حتى يحسبها المهندس.</li>${home.lift ? '<li>سعر المصعد من أسعار منشورة لمصعد أصغر. مصعد يتسع لكرسي متحرك يحتاج إلى عرض من المورّد، وصيانته نحو ٢٬٥٠٠ ريال كل سنة بعد الضمان غير محسوبة.</li>' : ''}${lines.some(l => l[2] === 'mini') ? `<li>المطبخ الصغير في الدور الأول افتراض كامل${build ? '. المحسوب هنا تمديداته فقط، وخزائنه وأجهزته تظهر مع الأثاث والمطبخ' : ''}.</li>` : ''}
-<li>لم تُفحص التربة. قد يزيد الصخر أو الردم المبلغ.</li><li>بعض الأسعار المنشورة لا تذكر الضريبة بوضوح، فاطلبوا العروض شاملة الضريبة.</li>
-<li>${build ? 'لا يشمل الرقم الأثاث وخزائن المطبخ والأجهزة والدواليب والتصميم الداخلي ومراقب الموقع. ولا' : 'لا'} يشمل ثمن الأرض أو الزراعة أو الجلسات الخارجية.</li><li>هذا تقدير مبكر وليس عرض سعر. الأسعار من بحث في ديسمبر ٢٠٢٦، وهذه أبرز المصادر:</li></ul>
+
+<h2>مصادر الأسعار</h2>
 <div class="c-links">${SOURCES.filter(x => home.lift || !x[2]).map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div></div></div>`;
   const $ = q => el.querySelector(q), $$ = q => el.querySelectorAll(q);
   // the loan is never more than the price; the slider's end stands for the whole price
   const top = Math.ceil(t[1] / 10) * 10;
   const bank = () => {
-    const a = Math.min(loan.amount ?? t[1], t[1]) * 1000, own = t[1] * 1000 - a, sides = [owed(t[1], 0), owed(t[1], FREE)];
+    const a = Math.min(loan.amount ?? t[1], t[1]) * 1000, cost = owed(t[1], FREE);
     const put = (k, min, max, step, v, text) => { const n = $(`[data-n=${k}]`); n.min = min; n.max = max; n.step = step; n.value = v; n.style.setProperty('--f', (v - min) / (max - min) * 100 + '%'); n.setAttribute('aria-valuetext', text); $(`[data-o=${k}]`).textContent = text; };
-    put('amount', 100, top, 10, own ? a / 1000 : top, `${ar(a)} ريال`); put('rate', 2, 10, .25, loan.rate, `${ar(loan.rate)}٪`);
-    const out = { gap: near(monthly(FREE * 1000, loan.rate, YEARS) - FREE * 1000 / YEARS / 12, 10), own: own ? `تدفعون ${ar(own)} ريال من مالكم، والباقي من البنك.` : 'المبلغ كله من البنك في هذا المثال. كلما دفعتم أكثر من مالكم قلّت الأرباح.' };
-    sides.forEach((x, i) => ['month', 'profit', 'all'].forEach((k, j) => { out[k + i] = ar(x[j]); }));
-    for (const v of all) [0, FREE].forEach((f, i) => { const x = owed(COSTS[v][scope].total[1], f); $(`[data-t=m${i}][data-v2=${v}]`).textContent = ar(x[0]); $(`[data-t=a${i}][data-v2=${v}]`).textContent = ar(x[2]); });
-    for (const k in out) $$(`[data-k=${k}]`).forEach(x => { x.textContent = out[k]; });
+    put('amount', 100, top, 10, a < t[1] * 1000 ? a / 1000 : top, `${ar(a)} ريال`); put('rate', 2, 10, .25, loan.rate, `${ar(loan.rate)}٪`);
+    ['month', 'profit', 'all'].forEach((k, j) => { $(`[data-k=${k}]`).textContent = ar(cost[j]); });
+    for (const v of all) { const x = owed(COSTS[v][scope].total[1], FREE); $(`[data-t=m][data-v2=${v}]`).textContent = ar(x[0]); $(`[data-t=a][data-v2=${v}]`).textContent = ar(x[2]); }
   };
   $$('[data-n]').forEach(n => { n.oninput = () => { const k = n.dataset.n; loan[k] = k === 'amount' && +n.value >= t[1] ? null : +n.value; bank(); }; });
   $$('.c-seg button').forEach(b => { b.onclick = () => { if (b.dataset.s === scope) return; scope = b.dataset.s; show(el, ver); el.querySelector(`[data-s=${scope}]`).focus({ preventScroll: true }); }; });
