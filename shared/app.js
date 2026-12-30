@@ -34,7 +34,7 @@ const picture = (s, i) => {
 };
 function pictures(id) {
   seen?.disconnect(); arrived(); const w = waiting(); $('prev').hidden = $('next').hidden = w; $('enter').hidden = document.querySelector('nav [data-mode=tour]').disabled = document.querySelector('#kind [data-flat="0"]').disabled = noTour();
-  if (w) { shot = 0; $('reel').replaceChildren(el('figure', { className: 'soon' }, el('img', { src: base(ver) + 'img/flat0.svg', alt: 'مخطط الدور الأرضي' }))); $('cap').textContent = 'المخطط والتكلفة جاهزان. الصور قيد التجهيز.'; return; }
+  if (w) { shot = 0; $('reel').replaceChildren(el('figure', { className: 'soon' }, el('img', { src: base(ver) + 'img/flat0.svg', alt: 'مخطط الدور الأرضي' }))); $('cap').textContent = 'هذه النسخة بالمخطط والتكلفة فقط.'; return; }
   shot = Math.max(0, stills.findIndex(s => s.id === id));
   $('reel').replaceChildren(...stills.map(picture)); const at = $('reel').children[shot]; at.querySelector('img').loading = 'eager';
   if (shot) at.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' }); else $('reel').scrollLeft = 0;
