@@ -135,7 +135,7 @@ function sheet(img, f) {
 function fit() {
   const metre = $('sheet').clientWidth / 17.6; if (!metre) return;
   const labels = [...$('sheet').querySelectorAll('button')]; labels.forEach(b => b.classList.remove('bare'));
-  labels.filter(b => { const box = rooms[b.dataset.id].box; return box && b.offsetWidth > (box[2] - box[0] + .2) * metre; }).forEach(b => b.classList.add('bare'));
+  labels.filter(b => { const box = rooms[b.dataset.id]?.box; return box && b.offsetWidth > (box[2] - box[0] + .2) * metre; }).forEach(b => b.classList.add('bare'));
 }
 new ResizeObserver(fit).observe($('sheet')); document.fonts?.ready.then(fit);
 // a tap opens the label under the finger, or else the room it lands in, or else the closest label within reach
