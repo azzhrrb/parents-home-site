@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id);
 const ALL = ['proposal-4', 'version-2', 'version-3'], folder = () => ALL.find(v => location.pathname.includes('/' + v)) || ALL[0], root = new URL('../', location.href.split(/[?#]/)[0]).href, base = v => root + v + '/';
 let ver = folder(), { rooms, stills } = DATA;
 // a version without 3D yet has no stills: its plan and cost work, pictures and walk say so
-const waiting = () => !stills.length;
+const waiting = () => !stills.length, walks = list => list.some(s => s.room), noTour = () => !walks(stills);      // no pictures yet; pictures but no tour and no 3D plan
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 // Keep measurements numeric for the plan's label sizing and localize only the displayed text.
@@ -33,7 +33,7 @@ const picture = (s, i) => {
   f.style.setProperty('--p', (s.focus ?? 50) + '%'); return f;
 };
 function pictures(id) {
-  seen?.disconnect(); arrived(); const w = waiting(); $('prev').hidden = $('next').hidden = $('enter').hidden = w; document.querySelector('nav [data-mode=tour]').disabled = w; document.querySelector('#kind [data-flat="0"]').disabled = w;
+  seen?.disconnect(); arrived(); const w = waiting(); $('prev').hidden = $('next').hidden = w; $('enter').hidden = document.querySelector('nav [data-mode=tour]').disabled = document.querySelector('#kind [data-flat="0"]').disabled = noTour();
   if (w) { shot = 0; $('reel').replaceChildren(el('figure', { className: 'soon' }, el('img', { src: base(ver) + 'img/flat0.svg', alt: 'مخطط الدور الأرضي' }))); $('cap').textContent = 'المخطط والتكلفة جاهزان. الصور قيد التجهيز.'; return; }
   shot = Math.max(0, stills.findIndex(s => s.id === id));
   $('reel').replaceChildren(...stills.map(picture)); const at = $('reel').children[shot]; at.querySelector('img').loading = 'eager';
@@ -113,7 +113,7 @@ function drawing(v, f, simple) {
 let turn = 0;
 const floors = () => Math.max(...Object.values(rooms).map(r => r.floor)) + 1;
 function plan(f) {
-  f = Math.min(f, floors() - 1); if (waiting()) flat = true; document.querySelectorAll('#floors [data-floor="2"],#list [data-lv="2"]').forEach(b => { b.hidden = floors() < 3; });
+  f = Math.min(f, floors() - 1); if (noTour()) flat = true; document.querySelectorAll('#floors [data-floor="2"],#list [data-lv="2"]').forEach(b => { b.hidden = floors() < 3; });
   planFloor = f; press('#floors button', b => +b.dataset.floor === f); press('#kind button', b => !!+b.dataset.flat === flat);
   // the old drawing stays until the new one can be shown whole; on a slow line a small preview comes first
   const current = ++turn, img = drawing(ver, f, flat), show = () => { if (current === turn) sheet(img, f); };
@@ -165,7 +165,7 @@ function change(v, push) {
   const mine = pending = home(v).then(h => {
     if (mine !== pending) return pending;
     const shown = stills[shot]?.id; h.words ||= { title: h.doc.title, ...Object.fromEntries(TEXTS.map(q => [q, h.doc.querySelector(q)?.innerHTML || ''])) };
-    if (push) history.pushState(null, '', base(v) + (mode === 'plan' ? (h.data.stills.length ? spot() : '#flat') : mode === 'cost' ? '#cost' : '#out'));
+    if (push) history.pushState(null, '', base(v) + (mode === 'plan' ? (walks(h.data.stills) ? spot() : '#flat') : mode === 'cost' ? '#cost' : '#out'));
     ver = v; ({ rooms, stills } = h.data); if (!rooms[room]) room = null; pending = null;
     document.title = h.words.title; for (const q of TEXTS) { const n = document.querySelector(q); if (n) { n.innerHTML = h.words[q]; n.hidden = !h.words[q]; } }
     $('note').hidden = true; $('wload').style.backgroundImage = `url("${base(v)}img/front.webp")`;
@@ -185,7 +185,7 @@ function ahead() {
   idle(async () => {
     const got = await Promise.all(ALL.map(o => home(o).then(h => [o, h.data], () => null))), left = () => mode === 'tour' || ver !== v;
     for (const [o, d] of got.filter(Boolean).sort((a, b) => (b[0] === v) - (a[0] === v))) {
-      if (mode === 'plan') { const n = Math.max(...Object.values(d.rooms).map(r => r.floor)) + 1; for (const simple of d.stills.length ? [flat, !flat] : [true]) for (let f = 0; f < n; f++) { if (left()) return void (ready = ''); await load(drawing(o, f, simple)); } }
+      if (mode === 'plan') { const n = Math.max(...Object.values(d.rooms).map(r => r.floor)) + 1; for (const simple of walks(d.stills) ? [flat, !flat] : [true]) for (let f = 0; f < n; f++) { if (left()) return void (ready = ''); await load(drawing(o, f, simple)); } }
       if (mode === 'out' && o !== v && d.stills.length) { if (left()) return void (ready = ''); const s = d.stills.find(s => s.id === stills[shot]?.id) || d.stills[0], p = document.createElement('img'), u = base(o) + 'img/' + s.id; p.sizes = 'max(100vw, 160vh)'; if (matchMedia('(max-aspect-ratio: 3/5)').matches) p.src = u + '.p.webp'; else { p.srcset = `${u}.m.webp 1200w, ${u}.webp 1920w`; p.src = u + '.webp'; } await load(p); }
     }
   });
@@ -204,7 +204,7 @@ function set(m, swap) {
   ahead();
 }
 function enter(id) {
-  if (waiting() && !pending) return;
+  if (noTour() && !pending) return;
   if (pending) { const wait = pending; wait.then(() => enter(rooms[id] ? id : 'gate')); return; }
   room = id; if (walkVer && walkVer !== ver) { if (location.hash !== '#' + id) history.pushState(null, '', '#' + id); location.reload(); return; }
   set('tour'); walk(id);
@@ -217,10 +217,10 @@ const route = async () => {
     const choose = closed(); if (choose && mode === 'tour' && h === room) return choose();
   }
   if (h === 'cost') { cost(); set('cost'); }
-  else if (Object.prototype.hasOwnProperty.call(rooms, h) && !waiting()) {
+  else if (Object.prototype.hasOwnProperty.call(rooms, h) && !noTour()) {
     if (mode !== 'tour' || room !== h) enter(h);
     else if (history.state?.list) list();
-  } else if (h === 'plan' || h === 'flat') { flat = h === 'flat' || waiting(); if (mode !== 'plan') $('sheet').replaceChildren(); set('plan'); plan(planFloor); } else set('out', true);
+  } else if (h === 'plan' || h === 'flat') { flat = h === 'flat' || noTour(); if (mode !== 'plan') $('sheet').replaceChildren(); set('plan'); plan(planFloor); } else set('out', true);
 };
 addEventListener('popstate', route); addEventListener('hashchange', route); mark(ver); pictures(); route();
 }
