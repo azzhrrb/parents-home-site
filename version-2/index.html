@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بيت العائلة، النسخة ٢</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="مخطط وتكلفة النسخة ٢ من تصميم بيت العائلة بمكة المكرمة. الدور الأرضي للضيوف والمعيشة: مجلس رجال ومجلس نساء بمدخلين منفصلين، وغرفة طعام، ومطبخ رئيسي، وصالة. الدور الأول جناح للعائلة: خمس غرف نوم حول صالة صغيرة ومطبخ صغير. غرفة العاملة وحدها في السطح. لا يوجد مصعد.">
+<meta name="description" content="مخطط وتكلفة النسخة ٢ من تصميم بيت العائلة بمكة المكرمة. الدور الأرضي: مجلس رجال ومجلس نساء بمدخلين منفصلين، وغرفة طعام، ومطبخ رئيسي، وغرفة العاملة مع الغسيل. الدور الأول: خمس غرف نوم، لكل غرفة حمام، مع صالة ومطبخ صغير. غرفة السائق مبنى مستقل في الحوش. لا يوجد مصعد.">
 <meta property="og:title" content="بيت العائلة، النسخة ٢">
 <link rel="icon" href="data:,">
 
@@ -122,7 +122,7 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 /* wide screens: the buttons, areas and notes stay beside the plan while it scrolls */
 #kind[hidden],nav [hidden]{display:none}
 .side{display:contents}
-@media(max-width:899px){#plan:not([hidden]){display:flex;flex-direction:column}#plan>.side>*,#sheet{width:100%;flex:none}.bar{order:0}#sheet{order:1}#plan #facts{order:2}}
+@media(max-width:899px){#plan:not([hidden]){display:flex;flex-direction:column}#plan>.side>*,#sheet{width:100%;flex:none}.bar{order:0}#sheet{order:1}#plan #facts{order:2}#plan #about{order:3}}
 @media(min-width:900px){#plan:not([hidden]){display:grid;grid-template-columns:300px minmax(0,640px);justify-content:center;gap:0 28px;align-items:start}.side{display:block;position:sticky;top:0}.side .bar{justify-content:flex-start}.side #facts{grid-template-columns:1fr 1fr;gap:12px}#plan #sheet{width:100%;margin:0}}
 @media(max-width:420px){.ver a,#floors button,#kind button{padding:0 12px}nav button{padding:0 11px}.pill{padding:0 12px}.foot p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -167,7 +167,7 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
   <section id="plan" hidden>
     <div class="side">
     <div class="bar"><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/">النسخة ١</a><a href="../version-2/" aria-current="page">النسخة ٢</a></div><div id="kind" class="seg" role="group" aria-label="شكل المخطط"><button data-flat="0">3D</button><button data-flat="1">بدون 3D</button></div><div id="floors" class="seg" role="group" aria-label="الدور"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button><button data-floor="2" hidden>السطح</button></div></div>
-    <dl id="facts"><div><dt>الدور الأرضي</dt><dd>٢٠٢٫٥ م²</dd></div><div><dt>الدور الأول</dt><dd>٢٠٢٫٥ م²</dd></div><div><dt>مبنى السطح</dt><dd>٢٩٫٧ م²</dd></div><div><dt>إجمالي البناء</dt><dd>٤٣٤٫٧ م²</dd></div></dl>
+    <dl id="facts"><div><dt>الدور الأرضي</dt><dd>٢٧٤٫٦ م²</dd></div><div><dt>الدور الأول</dt><dd>٢١٧٫٤ م²</dd></div><div><dt>غرفة السائق</dt><dd>١٧٫٢ م²</dd></div><div><dt>بيت الدرج في السطح</dt><dd>١٥٫٣ م²</dd></div><div><dt>إجمالي البناء</dt><dd>٥٢٤٫٥ م²</dd></div></dl>
     </div>
     <div id="sheet"></div>
   </section>
@@ -176,9 +176,9 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
     <div id="bill"></div>
   </section>
 </main>
-<script src="data.js?v=8bfbf91e"></script>
-<script src="../shared/costs.js?v=dec41456"></script>
+<script src="data.js?v=850cf4f0"></script>
+<script src="../shared/costs.js?v=dba2f8a4"></script>
 <script src="../shared/cost.js?v=252e53a7"></script>
-<script src="../shared/app.js?v=b737e10a"></script>
+<script src="../shared/app.js?v=41443371"></script>
 </body>
 </html>

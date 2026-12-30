@@ -11,6 +11,7 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 // Keep measurements numeric for the plan's label sizing and localize only the displayed text.
 const ar = n => String(n).replace(/[0-9.]/g, c => c === '.' ? '٫' : '٠١٢٣٤٥٦٧٨٩'[c]);
+const FRESH = '3012e';      // change when a plan changes: browsers then drop their old copies of the drawings and rooms
 const digits = n => ver === 'proposal-4' ? n : ar(n), FLOORS = ['الدور الأرضي', 'الدور الأول', 'السطح'];
 let mode = 'out', room = null, planFloor = 0, flat = false;
 
@@ -110,7 +111,7 @@ addEventListener('keydown', e => {
 // -------------------------------------------------------------------- plan
 const pics = new Map();       // plan drawings already fetched, so a second look is instant
 function drawing(v, f, simple) {
-  const src = base(v) + (simple ? `img/flat${f}.svg` : `img/plan${f}.webp`); let img = pics.get(src);
+  const src = base(v) + (simple ? `img/flat${f}.svg?v=${FRESH}` : `img/plan${f}.webp`); let img = pics.get(src);
   if (!img) { img = el('img', { src, alt: `مخطط ${FLOORS[f]} ${simple ? 'بدون 3D' : 'مع الأثاث'}`, width: 1760, height: 3060, decoding: 'async' }); img.onerror = () => pics.delete(src); if (!simple) img.style.background = `url("${base(v)}img/plan${f}.s.webp") 0 0/100% 100%`; pics.set(src, img); }
   return img;
 }
@@ -165,7 +166,7 @@ $('map').onclick = () => { plan(rooms[room]?.floor || 0); set('plan'); };
 
 // ---------------------------------------------------------------- versions
 const homes = { [ver]: Promise.resolve({ data: DATA, doc: null }) };
-const text = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
+const text = u => fetch(`${u}?v=${FRESH}`).then(r => { if (!r.ok) throw new Error(u); return r.text(); });
 function home(v) {
   return homes[v] ||= Promise.all([text(base(v)), text(base(v) + 'data.js')]).then(([h, d]) => ({ doc: new DOMParser().parseFromString(h, 'text/html'), data: JSON.parse(d.slice(d.indexOf('{'), d.lastIndexOf('}') + 1)) })).catch(e => { delete homes[v]; throw e; });
 }
