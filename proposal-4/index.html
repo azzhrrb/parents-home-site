@@ -34,6 +34,10 @@ h1,h2{margin:0;font-weight:600;line-height:1.2;font-size:clamp(24px,4vw,40px);te
 .pill{min-width:48px;height:48px;padding:0 18px;border-radius:12px;background:#f3e7d2;color:#241c14;font-weight:600}
 .sq{width:48px;height:48px;border-radius:12px;background:rgba(27,23,19,.78);display:grid;place-items:center}
 .sq svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ver{display:inline-flex;padding:4px;border-radius:12px;background:rgba(27,23,19,.78);margin-bottom:10px}
+.ver a{display:grid;place-items:center;height:44px;padding:0 16px;border-radius:9px;color:#fff;text-decoration:none;font-weight:500;white-space:nowrap}
+.ver [aria-current]{background:#f3e7d2;color:#241c14}
+#plan .ver{display:flex;width:max-content;margin:0 auto 12px}
 /* walk */
 #tour{background:#1b1713;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 #gl{width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px}
@@ -121,7 +125,7 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
   <section id="out">
     <div id="reel" tabindex="0" aria-label="صور البيت"></div>
     <div class="foot">
-      <div><h1>المقترح ٤</h1><p id="cap"></p></div>
+      <div><div class="ver" role="group" aria-label="نسخ التصميم"><a href="../proposal-4/" aria-current="page">النسخة ١</a><a href="../version-2/">النسخة ٢</a></div><h1>المقترح ٤</h1><p id="cap"></p></div>
       <div class="row">
         <button class="sq" id="prev" aria-label="الصورة السابقة"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
         <button class="sq" id="next" aria-label="الصورة التالية"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
@@ -147,7 +151,7 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
     <div id="list" role="dialog" aria-modal="true" aria-label="الغرف" hidden><div><header><button data-lv="0">الدور الأرضي</button><button data-lv="1">الدور الأول</button><button id="shut" aria-label="إغلاق">×</button></header><div id="pick"></div></div></div>
   </section>
   <section id="plan" hidden>
-    <div id="floors"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button></div>
+    <div class="ver" role="group" aria-label="نسخ التصميم"><a href="../proposal-4/" aria-current="page">النسخة ١</a><a href="../version-2/">النسخة ٢</a></div><div id="floors"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button></div>
     <div id="sheet"></div>
     <p>الغرف والجدران والأبواب والمقاسات من مخطط المكتب. النوافذ والارتفاعات والتشطيب والأثاث والواجهة تصوّر للتوضيح، لأنها غير موجودة في المخطط.</p>
   </section>
