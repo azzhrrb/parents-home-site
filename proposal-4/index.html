@@ -122,7 +122,7 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 /* wide screens: the buttons, areas and notes stay beside the plan while it scrolls */
 #kind[hidden],nav [hidden]{display:none}
 .side{display:contents}
-@media(max-width:899px){#plan:not([hidden]){display:flex;flex-direction:column}#plan>.side>*,#sheet{width:100%;flex:none}.bar{order:0}#sheet{order:1}#plan #facts{order:2}#plan #about{order:3}}
+@media(max-width:899px){#plan:not([hidden]){display:flex;flex-direction:column}#plan>.side>*,#sheet{width:100%;flex:none}.bar{order:0}#sheet{order:1}#plan #facts{order:2}}
 @media(min-width:900px){#plan:not([hidden]){display:grid;grid-template-columns:300px minmax(0,640px);justify-content:center;gap:0 28px;align-items:start}.side{display:block;position:sticky;top:0}.side .bar{justify-content:flex-start}.side #facts{grid-template-columns:1fr 1fr;gap:12px}#plan #sheet{width:100%;margin:0}}
 @media(max-width:420px){.ver a,#floors button,#kind button{padding:0 12px}nav button{padding:0 11px}.pill{padding:0 12px}.foot p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -168,7 +168,6 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
     <div class="side">
     <div class="bar"><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-current="page">النسخة ١</a><a href="../version-2/">النسخة ٢</a></div><div id="kind" class="seg" role="group" aria-label="شكل المخطط"><button data-flat="0">3D</button><button data-flat="1">بدون 3D</button></div><div id="floors" class="seg" role="group" aria-label="الدور"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button><button data-floor="2" hidden>السطح</button></div></div>
     <dl id="facts"><div><dt>الدور الأرضي</dt><dd>٣٢٣٫٧ م²</dd></div><div><dt>الدور الأول</dt><dd>١٧١٫٨ م²</dd></div><div><dt>غرفة السائق</dt><dd>١٦٫٨ م²</dd></div><div><dt>إجمالي البناء</dt><dd>٥١٢٫٣ م²</dd></div></dl>
-    <p id="about">الجدران والأبواب والغرف من آخر تعديل للمكتب الهندسي (المقترح ٨). الشبابيك والأثاث تصوّر للتوضيح، لأنها غير موجودة في المخطط. مكتوب على المقلط والغرفة التي فوقه ٦٫٠٠ م، والمرسوم ٥٫٥٠ م، والمقاس هنا حسب المرسوم. الصور والجولة ما زالت من المخطط السابق.</p>
     </div>
     <div id="sheet"></div>
   </section>
@@ -177,9 +176,9 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
     <div id="bill"></div>
   </section>
 </main>
-<script src="data.js"></script>
-<script src="../shared/costs.js"></script>
-<script src="../shared/cost.js"></script>
-<script src="../shared/app.js"></script>
+<script src="data.js?v=16076652"></script>
+<script src="../shared/costs.js?v=dec41456"></script>
+<script src="../shared/cost.js?v=252e53a7"></script>
+<script src="../shared/app.js?v=b737e10a"></script>
 </body>
 </html>

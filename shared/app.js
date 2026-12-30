@@ -169,7 +169,7 @@ const text = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.t
 function home(v) {
   return homes[v] ||= Promise.all([text(base(v)), text(base(v) + 'data.js')]).then(([h, d]) => ({ doc: new DOMParser().parseFromString(h, 'text/html'), data: JSON.parse(d.slice(d.indexOf('{'), d.lastIndexOf('}') + 1)) })).catch(e => { delete homes[v]; throw e; });
 }
-const TEXTS = ['#out h1', '#enter', '#facts', '#about'], words = () => ({ title: document.title, ...Object.fromEntries(TEXTS.map(q => [q, document.querySelector(q)?.innerHTML || ''])) });
+const TEXTS = ['#out h1', '#enter', '#facts'], words = () => ({ title: document.title, ...Object.fromEntries(TEXTS.map(q => [q, document.querySelector(q)?.innerHTML || ''])) });
 homes[ver].then(h => { h.words = words(); });
 let pending = null, wanted = ver;
 const mark = v => { document.querySelectorAll('.ver a').forEach(a => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); thumbs(); };
