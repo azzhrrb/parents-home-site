@@ -120,6 +120,7 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 #plan p{max-width:640px;margin:14px auto 0;font-size:14px;color:#4c3d2c}
 @media(min-width:900px){#map{width:128px}.foot{padding-inline:32px}}
 /* wide screens: the buttons, areas and notes stay beside the plan while it scrolls */
+#kind[hidden],nav [hidden]{display:none}
 .side{display:contents}
 @media(max-width:899px){#plan:not([hidden]){display:flex;flex-direction:column}#plan>.side>*,#sheet{width:100%;flex:none}.bar{order:0}#sheet{order:1}#plan #facts{order:2}#plan #about{order:3}}
 @media(min-width:900px){#plan:not([hidden]){display:grid;grid-template-columns:300px minmax(0,640px);justify-content:center;gap:0 28px;align-items:start}.side{display:block;position:sticky;top:0}.side .bar{justify-content:flex-start}.side #facts{grid-template-columns:1fr 1fr;gap:12px}#plan #sheet{width:100%;margin:0}}

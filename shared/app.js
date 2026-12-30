@@ -34,7 +34,9 @@ const picture = (s, i) => {
 };
 function pictures(id) {
   seen?.disconnect(); arrived(); const w = waiting(); $('prev').hidden = $('next').hidden = w; $('enter').hidden = document.querySelector('nav [data-mode=tour]').disabled = document.querySelector('#kind [data-flat="0"]').disabled = noTour();
-  if (w) { shot = 0; $('reel').replaceChildren(el('figure', { className: 'soon' }, el('img', { src: base(ver) + 'img/flat0.svg', alt: 'مخطط الدور الأرضي' }))); $('cap').textContent = 'هذه النسخة بالمخطط والتكلفة فقط.'; return; }
+  // a version without pictures offers the plan and the cost only
+  for (const q of ['nav [data-mode=out]', 'nav [data-mode=tour]', '#kind']) document.querySelector(q).hidden = w; thumbs();
+  if (w) { shot = 0; $('reel').replaceChildren(); $('cap').textContent = ''; return; }
   shot = Math.max(0, stills.findIndex(s => s.id === id));
   $('reel').replaceChildren(...stills.map(picture)); const at = $('reel').children[shot]; at.querySelector('img').loading = 'eager';
   if (shot) at.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' }); else $('reel').scrollLeft = 0;
@@ -173,11 +175,12 @@ function change(v, push) {
   const mine = pending = home(v).then(h => {
     if (mine !== pending) return pending;
     const shown = stills[shot]?.id; h.words ||= { title: h.doc.title, ...Object.fromEntries(TEXTS.map(q => [q, h.doc.querySelector(q)?.innerHTML || ''])) };
-    if (push) history.pushState(null, '', base(v) + (mode === 'plan' ? (walks(h.data.stills) ? spot() : '#flat') : mode === 'cost' ? '#cost' : '#out'));
+    const only = !h.data.stills.length && mode === 'out';      // no pictures there: its plan opens instead
+    if (push) history.pushState(null, '', base(v) + (mode === 'plan' || only ? (walks(h.data.stills) ? spot() : '#flat') : mode === 'cost' ? '#cost' : '#out'));
     ver = v; ({ rooms, stills, notes = [] } = h.data); if (!rooms[room]) room = null; pending = null;
     document.title = h.words.title; for (const q of TEXTS) { const n = document.querySelector(q); if (n) { n.innerHTML = h.words[q]; n.hidden = !h.words[q]; } }
     $('note').hidden = true; $('wload').style.backgroundImage = `url("${base(v)}img/front.webp")`;
-    pictures(shown); if (mode === 'plan') plan(planFloor); else $('sheet').replaceChildren(); if (mode === 'cost') cost(); ahead();
+    pictures(shown); if (only) { flat = true; plan(0); set('plan', true); } else if (mode === 'plan') plan(planFloor); else $('sheet').replaceChildren(); if (mode === 'cost') cost(); ahead();
   }).catch(() => { if (mine === pending) location.href = base(v) + (mode === 'plan' ? spot() : mode === 'cost' ? '#cost' : ''); });
   return mine;
 }
@@ -228,7 +231,7 @@ const route = async () => {
   else if (Object.prototype.hasOwnProperty.call(rooms, h) && !noTour()) {
     if (mode !== 'tour' || room !== h) enter(h);
     else if (history.state?.list) list();
-  } else if (h === 'plan' || h === 'flat') { flat = h === 'flat' || noTour(); if (mode !== 'plan') $('sheet').replaceChildren(); set('plan'); plan(planFloor); } else set('out', true);
+  } else if (h === 'plan' || h === 'flat' || waiting()) { flat = h === 'flat' || noTour(); if (mode !== 'plan') $('sheet').replaceChildren(); set('plan'); plan(planFloor); } else set('out', true);
 };
 addEventListener('popstate', route); addEventListener('hashchange', route); mark(ver); pictures(); route();
 }
