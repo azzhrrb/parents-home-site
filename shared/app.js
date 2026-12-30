@@ -2,7 +2,7 @@
 // Each version's index.html and data.js stay the source of its texts and rooms. Switching version swaps them in place, without loading a new page.
 {
 const $ = id => document.getElementById(id);
-const ALL = ['proposal-4', 'version-2', 'version-3'], folder = () => ALL.find(v => location.pathname.includes('/' + v)) || ALL[0], root = new URL('../', location.href.split(/[?#]/)[0]).href, base = v => root + v + '/';
+const ALL = ['proposal-4', 'version-2'], folder = () => ALL.find(v => location.pathname.includes('/' + v)) || ALL[0], root = new URL('../', location.href.split(/[?#]/)[0]).href, base = v => root + v + '/';
 let ver = folder(), { rooms, stills } = DATA;
 // a version without 3D yet has no stills: its plan and cost work, pictures and walk say so
 const waiting = () => !stills.length, walks = list => list.some(s => s.room), noTour = () => !walks(stills);      // no pictures yet; pictures but no tour and no 3D plan

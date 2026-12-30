@@ -1,7 +1,7 @@
 // The cost screen. Cost.show(el, version) fills el; Cost.pick(version) is called when a version in the comparison is tapped.
 // Numbers come from costs.js (written by financials/versions.py), in thousand SAR. Two scopes: 'build' = the building alone (the main figure), 'full' = with furniture and kitchen.
 window.Cost = (() => {
-const LEVEL = ['الأقل', 'المرجّح', 'الأعلى'], ORDER = ['proposal-4', 'version-2', 'version-3'], CAP = 1000;
+const LEVEL = ['الأقل', 'المرجّح', 'الأعلى'], ORDER = ['proposal-4', 'version-2'], CAP = 1000;
 const ar = n => n.toLocaleString('ar-SA-u-nu-arab'), sar = k => ar(k * 1000), nameOf = v => 'النسخة ' + ar(ORDER.indexOf(v) + 1), near = (n, to) => ar(Math.round(n / to) * to);
 // what drives a line: label, unit, which measured quantity
 const WHY = { area: ['مساحة البناء', '\u00a0م²', 'built'], foot: ['مساحة الأرض تحت البناء', '\u00a0م²', 'foot'], both: ['مساحة البناء، ثم الأرض تحته', '\u00a0م²', 'built', 'foot'], baths: ['عدد الحمامات', '', 'baths'], doors: ['عدد الأبواب', '', 'doors'],
