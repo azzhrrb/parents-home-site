@@ -20,7 +20,10 @@ main{position:fixed;inset:0;height:100dvh;overflow:hidden}
 section{position:absolute;inset:0}
 nav{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;padding:4px;border-radius:14px;background:rgba(27,23,19,.78);backdrop-filter:blur(14px)}
 nav button{padding:0 18px;height:44px;border-radius:10px;white-space:nowrap;font-weight:500}
-nav [aria-pressed=true]{background:#f3e7d2;color:#241c14}
+/* tab groups: a light patch slides behind the chosen one */
+.seg{isolation:isolate}.seg::before{content:'';position:absolute;z-index:-1;left:0;top:4px;height:44px;width:var(--w,0);transform:translateX(var(--x,0));border-radius:10px;background:#f3e7d2}
+.seg.set::before{transition:transform .22s cubic-bezier(.3,.8,.3,1),width .22s cubic-bezier(.3,.8,.3,1)}
+.seg>*{transition:color .15s;touch-action:manipulation;-webkit-user-select:none;user-select:none}.seg [aria-pressed=true],.seg [aria-current]{color:#241c14}
 /* exterior */
 #reel{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 #reel::-webkit-scrollbar{display:none}
@@ -34,10 +37,9 @@ h1,h2{margin:0;font-weight:600;line-height:1.2;font-size:clamp(24px,4vw,40px);te
 .pill{min-width:48px;height:48px;padding:0 18px;border-radius:12px;background:#f3e7d2;color:#241c14;font-weight:600}
 .sq{width:48px;height:48px;border-radius:12px;background:rgba(27,23,19,.78);display:grid;place-items:center}
 .sq svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ver{display:inline-flex;padding:4px;border-radius:12px;background:rgba(27,23,19,.78);margin-bottom:10px}
-.ver a{display:grid;place-items:center;height:44px;padding:0 16px;border-radius:9px;color:#fff;text-decoration:none;font-weight:500;white-space:nowrap}
-.ver [aria-current]{background:#f3e7d2;color:#241c14}
-.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:12px 20px;margin-bottom:16px}.bar .ver{margin:0}
+.ver,#floors,#kind{position:relative;display:inline-flex;padding:4px;border-radius:14px;background:rgba(27,23,19,.78);color:#fff}.ver{margin-bottom:10px}
+.ver a,#floors button,#kind button{display:grid;place-items:center;height:44px;padding:0 16px;border-radius:10px;text-decoration:none;font-weight:500;white-space:nowrap}.ver a{color:#fff}
+.bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px;margin-bottom:16px}.bar .ver{margin:0}
 /* walk */
 #tour{background:#1b1713;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}
 #gl{width:100%;height:100%;display:block;touch-action:none;outline-offset:-4px}
@@ -98,9 +100,6 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 #note .quiet{height:48px;padding:0 14px;color:#eadfce}
 /* plan */
 #plan{overflow:auto;background:#cdbd9f;color:#241c14;padding:calc(76px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
-#floors{display:flex;gap:8px}
-#floors button{height:44px;padding:0 20px;border-radius:10px;background:rgba(255,255,255,.45);font-weight:500}
-#floors [aria-pressed=true]{background:#241c14;color:#fff}
 #sheet{position:relative;max-width:640px;margin:auto;container-type:inline-size}
 #sheet img{display:block;width:100%;height:auto;border-radius:6px}
 #sheet button{position:absolute;transform:translate(-50%,-50%);background:rgba(255,252,246,.93);border-radius:7px;padding:.35em .6em;font-size:clamp(11px,2.5vw,15px);font-size:clamp(11px,2.5cqw,15px);line-height:1.25;font-weight:600;text-align:center;box-shadow:0 1px 6px rgba(60,40,20,.3);white-space:nowrap}
@@ -111,17 +110,19 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 #sheet button::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 #sheet small{display:block;font-weight:400;font-size:.88em;color:#5c4b38;direction:ltr}
 #sheet button:hover{background:#241c14;color:#fff}#sheet button:hover small{color:#eadfce}#sheet button:disabled{opacity:.62;pointer-events:none}
+#sheet.flat button{background:none;box-shadow:none;color:#241c14;text-shadow:0 0 2px #fffaf0,0 0 2px #fffaf0,0 0 3px #fffaf0,0 0 4px #fffaf0,0 0 5px #fffaf0}#sheet.flat small{color:#4c3d2c}
+#sheet.flat button:hover{background:#241c14;color:#fff;text-shadow:none}#sheet.flat button:hover small{color:#eadfce}
 #facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:16px auto 0}#facts dt{font-size:14px;color:#4c3d2c}#facts dd{margin:0;font-weight:600;font-size:18px}
 @media(max-width:480px){#facts{grid-template-columns:1fr 1fr}}
 #sheet .dim{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));background:#241c14;color:#fff;border-radius:6px;padding:.15em .6em;font-size:clamp(11px,2.2cqw,14px);font-weight:500;white-space:nowrap;direction:ltr;pointer-events:none}
 #plan p{max-width:640px;margin:14px auto 0;font-size:14px;color:#4c3d2c}
 @media(min-width:900px){#map{width:128px}.foot{padding-inline:32px}}
-@media(max-width:420px){nav button{padding:0 11px}.pill{padding:0 12px}.foot p{font-size:14px}}
+@media(max-width:420px){.ver a,#floors button,#kind button{padding:0 12px}nav button{padding:0 11px}.pill{padding:0 12px}.foot p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<nav aria-label="طريقة العرض">
+<nav class="seg" aria-label="طريقة العرض">
   <button data-mode="out" aria-pressed="true">الصور</button>
   <button data-mode="tour" aria-pressed="false">تجوّل داخل البيت</button>
   <button data-mode="plan" aria-pressed="false">المخطط</button>
@@ -130,7 +131,7 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
   <section id="out">
     <div id="reel" tabindex="0" aria-label="صور البيت"></div>
     <div class="foot">
-      <div><div class="ver" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-label="النسخة ١، المقترح ٤">النسخة ١</a><a href="../version-2/" aria-current="page">النسخة ٢</a></div><h1>بيت العائلة</h1><p id="cap"></p></div>
+      <div><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-label="النسخة ١، المقترح ٤">النسخة ١</a><a href="../version-2/" aria-current="page">النسخة ٢</a></div><h1>بيت العائلة</h1><p id="cap"></p></div>
       <div class="row">
         <button class="sq" id="prev" aria-label="الصورة السابقة"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
         <button class="sq" id="next" aria-label="الصورة التالية"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
@@ -156,13 +157,13 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
     <div id="list" role="dialog" aria-modal="true" aria-label="اختر غرفة أو موقعًا في البيت" hidden><div><header><button data-lv="0">الدور الأرضي</button><button data-lv="1">الدور الأول</button><button id="shut" aria-label="إغلاق قائمة الغرف">×</button></header><div id="pick"></div></div></div>
   </section>
   <section id="plan" hidden>
-    <div class="bar"><div class="ver" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-label="النسخة ١، المقترح ٤">النسخة ١</a><a href="../version-2/" aria-current="page">النسخة ٢</a></div><div id="floors" role="group" aria-label="الدور"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button></div></div>
+    <div class="bar"><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-label="النسخة ١، المقترح ٤">النسخة ١</a><a href="../version-2/" aria-current="page">النسخة ٢</a></div><div id="kind" class="seg" role="group" aria-label="شكل المخطط"><button data-flat="0">3D</button><button data-flat="1">بدون 3D</button></div><div id="floors" class="seg" role="group" aria-label="الدور"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button></div></div>
     <div id="sheet"></div>
     <dl id="facts"><div><dt>مساحة الأرض</dt><dd>٥٠٢ م²</dd></div><div><dt>الدور الأرضي</dt><dd>٢٤٠ م²</dd></div><div><dt>الدور الأول</dt><dd>١٨٦ م²</dd></div><div><dt>إجمالي البناء</dt><dd>٤٢٦ م²</dd></div></dl>
-    <p>اضغط على اسم الغرفة لبدء الجولة فيها. الشمال أعلى المخطط. الأبعاد الداخلية بالمتر، ومساحات البناء تقريبية. مكان خزانتي المعاطف والبياضات مقترح لمصعد مستقبلي. حدود مساحة الزجاج ومقاسات الدرج في الفحص افتراضات لم نتحقق من مطابقتها لكود البناء السعودي. التصميم مبدئي، ويجب أن يراجع مكتب هندسي الهيكل والمناسيب واشتراطات البناء قبل التنفيذ.</p>
+    <p id="about">اضغط على اسم الغرفة لبدء الجولة فيها. الشمال أعلى المخطط. الأبعاد الداخلية بالمتر، ومساحات البناء تقريبية. مكان خزانتي المعاطف والبياضات مقترح لمصعد مستقبلي. حدود مساحة الزجاج ومقاسات الدرج في الفحص افتراضات لم نتحقق من مطابقتها لكود البناء السعودي. التصميم مبدئي، ويجب أن يراجع مكتب هندسي الهيكل والمناسيب واشتراطات البناء قبل التنفيذ.</p>
   </section>
 </main>
 <script src="data.js"></script>
-<script src="app.js"></script>
+<script src="../shared/app.js"></script>
 </body>
 </html>
