@@ -3,7 +3,8 @@
 {
 const $ = id => document.getElementById(id);
 const ALL = ['proposal-4', 'version-2'], folder = () => ALL.find(v => location.pathname.includes('/' + v)) || ALL[0], root = new URL('../', location.href.split(/[?#]/)[0]).href, base = v => root + v + '/';
-let ver = folder(), { rooms, stills, notes = [] } = DATA;
+let ver = folder(), { rooms, stills, notes = [], plan: drawn } = DATA;      // drawn: a newer plan than the one the pictures and the walk were made from
+const onPlan = () => drawn?.rooms || rooms, marks = () => drawn?.notes || notes, flatOnly = () => noTour() || !!drawn;
 // a version without 3D yet has no stills: its plan and cost work, pictures and walk say so
 const waiting = () => !stills.length, walks = list => list.some(s => s.room), noTour = () => !walks(stills);      // no pictures yet; pictures but no tour and no 3D plan
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -26,6 +27,7 @@ addEventListener('resize', thumbs); document.fonts?.ready.then(thumbs);
 
 // ---------------------------------------------------------------- pictures
 let shot = 0, seen;
+$('where').append(el('p', { id: 'old', textContent: 'المخطط السابق' }));
 const picture = (s, i) => {
   // upright phones get a crop around the best part (.p), small wide screens a lighter file (.m)
   const u = base(ver) + 'img/' + s.id, img = el('img', { alt: s.ar, loading: i ? 'lazy' : 'eager', decoding: 'async', sizes: 'max(100vw, 160vh)', srcset: `${u}.m.webp 1200w, ${u}.webp 1920w`, src: `${u}.webp` });
@@ -35,7 +37,7 @@ const picture = (s, i) => {
 function pictures(id) {
   seen?.disconnect(); arrived(); const w = waiting(); $('prev').hidden = $('next').hidden = w; $('enter').hidden = document.querySelector('nav [data-mode=tour]').disabled = document.querySelector('#kind [data-flat="0"]').disabled = noTour();
   // a version without pictures offers the plan and the cost only
-  for (const q of ['nav [data-mode=out]', 'nav [data-mode=tour]', '#kind']) document.querySelector(q).hidden = w; thumbs();
+  for (const q of ['nav [data-mode=out]', 'nav [data-mode=tour]', '#kind']) document.querySelector(q).hidden = w; $('kind').hidden = w || !!drawn; $('old').hidden = !drawn; thumbs();
   if (w) { shot = 0; $('reel').replaceChildren(); $('cap').textContent = ''; return; }
   shot = Math.max(0, stills.findIndex(s => s.id === id));
   $('reel').replaceChildren(...stills.map(picture)); const at = $('reel').children[shot]; at.querySelector('img').loading = 'eager';
@@ -113,9 +115,9 @@ function drawing(v, f, simple) {
   return img;
 }
 let turn = 0;
-const floors = () => Math.max(...Object.values(rooms).map(r => r.floor)) + 1;
+const floors = () => Math.max(...Object.values(onPlan()).map(r => r.floor)) + 1;
 function plan(f) {
-  f = Math.min(f, floors() - 1); if (noTour()) flat = true; document.querySelectorAll('#floors [data-floor="2"],#list [data-lv="2"]').forEach(b => { b.hidden = floors() < 3; });
+  f = Math.min(f, floors() - 1); if (flatOnly()) flat = true; document.querySelectorAll('#floors [data-floor="2"],#list [data-lv="2"]').forEach(b => { b.hidden = floors() < 3; });
   planFloor = f; press('#floors button', b => +b.dataset.floor === f); press('#kind button', b => !!+b.dataset.flat === flat);
   // the old drawing stays until the new one can be shown whole; on a slow line a small preview comes first
   const current = ++turn, img = drawing(ver, f, flat), show = () => { if (current === turn) { sheet(img, f); place(); } };
@@ -125,31 +127,32 @@ function plan(f) {
 // a plan taller than the screen opens on the house and its entrances, not on the empty back yard
 let placed;
 function place() {
-  if (placed === ver) return; placed = ver; if (!noTour()) return;
+  if (placed === ver) return; placed = ver; if (!flatOnly()) return;
   const p = $('plan'), extra = $('sheet').getBoundingClientRect().bottom - p.getBoundingClientRect().bottom + 12; if (extra > 0) p.scrollTop += extra;
 }
 function sheet(img, f) {
   $('sheet').className = flat ? 'flat' : '';
   $('sheet').replaceChildren(img,
-    ...Object.entries(rooms).filter(([, r]) => r.floor === f && r.label).map(([id, r]) => {
+    ...Object.entries(onPlan()).filter(([, r]) => r.floor === f && r.label).map(([id, r]) => {
       const b = el('button', { className: r.size && r.size.split('×').reduce((a, n) => a * parseFloat(n), 1) < 7 ? 'tiny' : '' }, el('b', { textContent: (r.short || r.ar).replace(' / ', '\n') })); b.dataset.id = id; b.setAttribute('aria-label', r.ar + (r.size ? '، ' + digits(r.size) : '')); if (r.size) b.append(el('small', { textContent: digits(r.size) }));
       b.style.left = (r.label[0] + .3) / 17.6 * 100 + '%'; b.style.top = (30.3 - r.label[1]) / 30.6 * 100 + '%'; return b;
     }),
     // gates, ramps and roof equipment: names only
-    ...notes.filter(n => n.floor === f).map(n => { const s = el('span', { className: n.gate ? 'mark gate' : 'mark', textContent: n.ar.replace(' / ', '\n') }); s.style.left = (n.at[0] + .3) / 17.6 * 100 + '%'; s.style.top = (30.3 - n.at[1]) / 30.6 * 100 + '%'; s.style.setProperty('--r', (n.turn || 0) + 'deg'); return s; }),
+    ...marks().filter(n => n.floor === f).map(n => { const s = el('span', { className: n.gate ? 'mark gate' : 'mark', textContent: n.ar.replace(' / ', '\n') }); s.style.left = (n.at[0] + .3) / 17.6 * 100 + '%'; s.style.top = (30.3 - n.at[1]) / 30.6 * 100 + '%'; s.style.setProperty('--r', (n.turn || 0) + 'deg'); return s; }),
     // sides of the plot, in metres
-    ...[[8.5, 30, '17.00', 0], [17, 15, '30.00', 90], [0, 17, '26.00', 90], [notes.length ? 13.5 : 10.5, 0, '13.00', 0], notes.length ? [3.2, .8, '5.66', 45] : [2, 2, '5.66', 45]].map(([x, y, t, r]) => { const d = el('span', { className: 'dim', textContent: digits(t) + ' م' }); d.style.left = (x + .3) / 17.6 * 100 + '%'; d.style.top = (30.3 - y) / 30.6 * 100 + '%'; d.style.setProperty('--r', r + 'deg'); return d; }));
+    ...[[8.5, 30, '17.00', 0], [17, 15, '30.00', 90], [0, 17, '26.00', 90], [marks().length ? 13.5 : 10.5, 0, '13.00', 0], marks().length ? [3.2, .8, '5.66', 45] : [2, 2, '5.66', 45]].map(([x, y, t, r]) => { const d = el('span', { className: 'dim', textContent: digits(t) + ' م' }); d.style.left = (x + .3) / 17.6 * 100 + '%'; d.style.top = (30.3 - y) / 30.6 * 100 + '%'; d.style.setProperty('--r', r + 'deg'); return d; }));
   fit();
 }
 // a label wider than its room shows the name only
 function fit() {
   const metre = $('sheet').clientWidth / 17.6; if (!metre) return;
   const labels = [...$('sheet').querySelectorAll('button')]; labels.forEach(b => b.classList.remove('bare'));
-  labels.filter(b => { const box = rooms[b.dataset.id]?.box; return box && b.offsetWidth > (box[2] - box[0] + .2) * metre; }).forEach(b => b.classList.add('bare'));
+  labels.filter(b => { const box = onPlan()[b.dataset.id]?.box; return box && b.offsetWidth > (box[2] - box[0] + .2) * metre; }).forEach(b => b.classList.add('bare'));
 }
 new ResizeObserver(fit).observe($('sheet')); document.fonts?.ready.then(fit);
 // a tap opens the label under the finger, or else the room it lands in, or else the closest label within reach
 $('sheet').onclick = e => {
+  if (drawn) return;      // the walk shows the older plan, so a room here does not lead into it
   const near = e.target.closest('button'); if (!e.detail) { if (near) enter(near.dataset.id); return; }
   const s = $('sheet').getBoundingClientRect(), x = (e.clientX - s.left) / s.width * 17.6 - .3, y = 30.3 - (e.clientY - s.top) / s.height * 30.6;
   const on = [...$('sheet').querySelectorAll('button')].find(b => { const r = b.getBoundingClientRect(); return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom; });
@@ -176,8 +179,8 @@ function change(v, push) {
     if (mine !== pending) return pending;
     const shown = stills[shot]?.id; h.words ||= { title: h.doc.title, ...Object.fromEntries(TEXTS.map(q => [q, h.doc.querySelector(q)?.innerHTML || ''])) };
     const only = !h.data.stills.length && mode === 'out';      // no pictures there: its plan opens instead
-    if (push) history.pushState(null, '', base(v) + (mode === 'plan' || only ? (walks(h.data.stills) ? spot() : '#flat') : mode === 'cost' ? '#cost' : '#out'));
-    ver = v; ({ rooms, stills, notes = [] } = h.data); if (!rooms[room]) room = null; pending = null;
+    if (push) history.pushState(null, '', base(v) + (mode === 'plan' || only ? (walks(h.data.stills) && !h.data.plan ? spot() : '#flat') : mode === 'cost' ? '#cost' : '#out'));
+    ver = v; ({ rooms, stills, notes = [], plan: drawn } = h.data); if (!rooms[room]) room = null; pending = null;
     document.title = h.words.title; for (const q of TEXTS) { const n = document.querySelector(q); if (n) { n.innerHTML = h.words[q]; n.hidden = !h.words[q]; } }
     $('note').hidden = true; $('wload').style.backgroundImage = `url("${base(v)}img/front.webp")`;
     pictures(shown); if (only) { flat = true; plan(0); set('plan', true); } else if (mode === 'plan') plan(planFloor); else $('sheet').replaceChildren(); if (mode === 'cost') cost(); ahead();
@@ -196,7 +199,7 @@ function ahead() {
   idle(async () => {
     const got = await Promise.all(ALL.map(o => home(o).then(h => [o, h.data], () => null))), left = () => mode === 'tour' || ver !== v;
     for (const [o, d] of got.filter(Boolean).sort((a, b) => (b[0] === v) - (a[0] === v))) {
-      if (mode === 'plan') { const n = Math.max(...Object.values(d.rooms).map(r => r.floor)) + 1; for (const simple of walks(d.stills) ? [flat, !flat] : [true]) for (let f = 0; f < n; f++) { if (left()) return void (ready = ''); await load(drawing(o, f, simple)); } }
+      if (mode === 'plan') { const n = Math.max(...Object.values(d.plan?.rooms || d.rooms).map(r => r.floor)) + 1; for (const simple of walks(d.stills) && !d.plan ? [flat, !flat] : [true]) for (let f = 0; f < n; f++) { if (left()) return void (ready = ''); await load(drawing(o, f, simple)); } }
       if (mode === 'out' && o !== v && d.stills.length) { if (left()) return void (ready = ''); const s = d.stills.find(s => s.id === stills[shot]?.id) || d.stills[0], p = document.createElement('img'), u = base(o) + 'img/' + s.id; p.sizes = 'max(100vw, 160vh)'; if (matchMedia('(max-aspect-ratio: 3/5)').matches) p.src = u + '.p.webp'; else { p.srcset = `${u}.m.webp 1200w, ${u}.webp 1920w`; p.src = u + '.webp'; } await load(p); }
     }
   });
@@ -231,7 +234,7 @@ const route = async () => {
   else if (Object.prototype.hasOwnProperty.call(rooms, h) && !noTour()) {
     if (mode !== 'tour' || room !== h) enter(h);
     else if (history.state?.list) list();
-  } else if (h === 'plan' || h === 'flat' || waiting()) { flat = h === 'flat' || noTour(); if (mode !== 'plan') $('sheet').replaceChildren(); set('plan'); plan(planFloor); } else set('out', true);
+  } else if (h === 'plan' || h === 'flat' || waiting() || (drawn && h !== 'out')) { flat = h === 'flat' || flatOnly(); if (mode !== 'plan') $('sheet').replaceChildren(); set('plan'); plan(planFloor); } else set('out', true);
 };
 addEventListener('popstate', route); addEventListener('hashchange', route); mark(ver); pictures(); route();
 }
