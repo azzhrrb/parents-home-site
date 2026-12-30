@@ -98,8 +98,9 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 #note{position:absolute;z-index:3;left:50%;top:calc(80px + env(safe-area-inset-top));transform:translateX(-50%);width:min(420px,calc(100vw - 32px));padding:16px;border-radius:14px;background:rgba(27,23,19,.92)}
 #note p{margin:0 0 12px}
 #note .quiet{height:48px;padding:0 14px;color:#eadfce}
+#reel .soon{background:#cdbd9f}#reel .soon img{object-fit:contain;padding:76px 12px 150px}button:disabled{opacity:.45;cursor:default}
 /* plan */
-#plan{overflow:auto;background:#cdbd9f;color:#241c14;padding:calc(76px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
+#plan,#cost{overflow:auto;background:#cdbd9f;color:#241c14;padding:calc(76px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
 #sheet{position:relative;max-width:640px;margin:auto;container-type:inline-size}
 #sheet img{display:block;width:100%;height:auto;border-radius:6px}
 #sheet button{position:absolute;transform:translate(-50%,-50%);background:rgba(255,252,246,.93);border-radius:7px;padding:.35em .6em;font-size:clamp(11px,2.5vw,15px);font-size:clamp(11px,2.5cqw,15px);line-height:1.25;font-weight:600;text-align:center;box-shadow:0 1px 6px rgba(60,40,20,.3);white-space:nowrap}
@@ -124,14 +125,15 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 <body>
 <nav class="seg" aria-label="طريقة العرض">
   <button data-mode="out" aria-pressed="true">الصور</button>
-  <button data-mode="tour" aria-pressed="false">تجوّل داخل البيت</button>
+  <button data-mode="tour" aria-pressed="false">الجولة</button>
   <button data-mode="plan" aria-pressed="false">المخطط</button>
+  <button data-mode="cost" aria-pressed="false">التكلفة</button>
 </nav>
 <main>
   <section id="out">
     <div id="reel" tabindex="0" aria-label="صور البيت"></div>
     <div class="foot">
-      <div><div class="ver seg" role="group" aria-label="نسخ التصميم"><a href="../proposal-4/" aria-current="page">النسخة ١</a><a href="../version-2/">النسخة ٢</a></div><h1>المقترح ٤</h1><p id="cap"></p></div>
+      <div><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-current="page">النسخة ١</a><a href="../version-2/">النسخة ٢</a><a href="../version-3/">النسخة ٣</a></div><h1>المقترح ٤</h1><p id="cap"></p></div>
       <div class="row">
         <button class="sq" id="prev" aria-label="الصورة السابقة"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
         <button class="sq" id="next" aria-label="الصورة التالية"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
@@ -154,16 +156,22 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
     <div id="tools"><button id="free" disabled aria-label="نظر حر بالماوس، اضغط Escape للخروج">نظر حر بالماوس</button><button class="pill" id="rooms" aria-haspopup="dialog" aria-controls="list" disabled>الغرف</button></div>
     <div id="fade"></div><div id="busy" role="status" hidden>لحظة، نجهّز الغرفة…</div>
     <div id="wload" role="progressbar" aria-label="تحميل البيت" aria-valuemin="0" aria-valuemax="100"><div><p>نجهّز لك البيت…</p><span><i id="bar"></i></span></div></div>
-    <div id="list" role="dialog" aria-modal="true" aria-label="الغرف" hidden><div><header><button data-lv="0">الدور الأرضي</button><button data-lv="1">الدور الأول</button><button id="shut" aria-label="إغلاق">×</button></header><div id="pick"></div></div></div>
+    <div id="list" role="dialog" aria-modal="true" aria-label="الغرف" hidden><div><header><button data-lv="0">الدور الأرضي</button><button data-lv="1">الدور الأول</button><button data-lv="2" hidden>السطح</button><button id="shut" aria-label="إغلاق">×</button></header><div id="pick"></div></div></div>
   </section>
   <section id="plan" hidden>
-    <div class="bar"><div class="ver seg" role="group" aria-label="نسخ التصميم"><a href="../proposal-4/" aria-current="page">النسخة ١</a><a href="../version-2/">النسخة ٢</a></div><div id="kind" class="seg" role="group" aria-label="شكل المخطط"><button data-flat="0">3D</button><button data-flat="1">بدون 3D</button></div><div id="floors" class="seg" role="group" aria-label="الدور"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button></div></div>
+    <div class="bar"><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-current="page">النسخة ١</a><a href="../version-2/">النسخة ٢</a><a href="../version-3/">النسخة ٣</a></div><div id="kind" class="seg" role="group" aria-label="شكل المخطط"><button data-flat="0">3D</button><button data-flat="1">بدون 3D</button></div><div id="floors" class="seg" role="group" aria-label="الدور"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button><button data-floor="2" hidden>السطح</button></div></div>
     <div id="sheet"></div>
     <dl id="facts" hidden></dl>
     <p id="about">الغرف والجدران والأبواب والمقاسات من مخطط المكتب. النوافذ والارتفاعات والتشطيب والأثاث والواجهة تصوّر للتوضيح، لأنها غير موجودة في المخطط.</p>
   </section>
+  <section id="cost" hidden>
+    <div class="bar"><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-current="page">النسخة ١</a><a href="../version-2/">النسخة ٢</a><a href="../version-3/">النسخة ٣</a></div></div>
+    <div id="bill"></div>
+  </section>
 </main>
 <script src="data.js"></script>
+<script src="../shared/costs.js"></script>
+<script src="../shared/cost.js"></script>
 <script src="../shared/app.js"></script>
 </body>
 </html>

@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>بيت العائلة، النسخة ٢</title>
 <meta name="robots" content="noindex">
-<meta name="description" content="استكشف النسخة الثانية من تصميم بيت العائلة بمكة المكرمة عبر جولة افتراضية وصور ومخطط لكل دور مع الأثاث.">
-<meta property="og:title" content="بيت العائلة، النسخة ٢"><meta property="og:image" content="https://azzhrrb.github.io/parents-home-site/version-2/img/front.jpg">
+<meta name="description" content="مخطط وتكلفة النسخة ٢ من تصميم بيت العائلة بمكة المكرمة. كل غرف نوم العائلة الخمس في الدور الأول، ومعها مصعد يصل إلى غرفة الوالدين. غرفة العاملة في السطح.">
+<meta property="og:title" content="بيت العائلة، النسخة ٢">
 <link rel="icon" href="data:,">
-<link rel="preload" as="image" href="img/front.p.webp" media="(max-aspect-ratio: 3/5)"><link rel="preload" as="image" href="img/front.webp" imagesrcset="img/front.m.webp 1200w, img/front.webp 1920w" imagesizes="max(100vw, 160vh)" media="not all and (max-aspect-ratio: 3/5)">
+
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -74,8 +74,7 @@ h1,h2{margin:0;font-weight:600;line-height:1.2;font-size:clamp(24px,4vw,40px);te
 #hint p:first-child,#hint .m1{font-weight:600}
 kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:6px;background:#f3e7d2;color:#241c14;direction:ltr}
 #busy{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:10px 18px;border-radius:12px;background:rgba(27,23,19,.86)}
-#wload{position:absolute;inset:0;background:#1b1713 url(img/front.webp) 58% 50%/cover;display:grid;align-content:end;justify-items:center;transition:opacity .45s}
-@media(max-aspect-ratio:3/5){#wload{background-image:url(img/front.p.webp)}}
+#wload{position:absolute;inset:0;background:#1b1713;display:grid;align-content:end;justify-items:center;transition:opacity .45s}
 #wload.off{opacity:0;pointer-events:none}
 #wload div{width:100%;padding:120px 24px calc(56px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:14px;background:linear-gradient(transparent,rgba(20,15,10,.8))}
 #wload p{margin:0;font-weight:500}
@@ -98,8 +97,9 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 #note{position:absolute;z-index:3;left:50%;top:calc(80px + env(safe-area-inset-top));transform:translateX(-50%);width:min(420px,calc(100vw - 32px));padding:16px;border-radius:14px;background:rgba(27,23,19,.92)}
 #note p{margin:0 0 12px}
 #note .quiet{height:48px;padding:0 14px;color:#eadfce}
+#reel .soon{background:#cdbd9f}#reel .soon img{object-fit:contain;padding:76px 12px 150px}button:disabled{opacity:.45;cursor:default}
 /* plan */
-#plan{overflow:auto;background:#cdbd9f;color:#241c14;padding:calc(76px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
+#plan,#cost{overflow:auto;background:#cdbd9f;color:#241c14;padding:calc(76px + env(safe-area-inset-top)) 12px calc(28px + env(safe-area-inset-bottom))}
 #sheet{position:relative;max-width:640px;margin:auto;container-type:inline-size}
 #sheet img{display:block;width:100%;height:auto;border-radius:6px}
 #sheet button{position:absolute;transform:translate(-50%,-50%);background:rgba(255,252,246,.93);border-radius:7px;padding:.35em .6em;font-size:clamp(11px,2.5vw,15px);font-size:clamp(11px,2.5cqw,15px);line-height:1.25;font-weight:600;text-align:center;box-shadow:0 1px 6px rgba(60,40,20,.3);white-space:nowrap}
@@ -124,14 +124,15 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 <body>
 <nav class="seg" aria-label="طريقة العرض">
   <button data-mode="out" aria-pressed="true">الصور</button>
-  <button data-mode="tour" aria-pressed="false">تجوّل داخل البيت</button>
+  <button data-mode="tour" aria-pressed="false">الجولة</button>
   <button data-mode="plan" aria-pressed="false">المخطط</button>
+  <button data-mode="cost" aria-pressed="false">التكلفة</button>
 </nav>
 <main>
   <section id="out">
     <div id="reel" tabindex="0" aria-label="صور البيت"></div>
     <div class="foot">
-      <div><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-label="النسخة ١، المقترح ٤">النسخة ١</a><a href="../version-2/" aria-current="page">النسخة ٢</a></div><h1>بيت العائلة</h1><p id="cap"></p></div>
+      <div><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/">النسخة ١</a><a href="../version-2/" aria-current="page">النسخة ٢</a><a href="../version-3/">النسخة ٣</a></div><h1>بيت العائلة</h1><p id="cap"></p></div>
       <div class="row">
         <button class="sq" id="prev" aria-label="الصورة السابقة"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
         <button class="sq" id="next" aria-label="الصورة التالية"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
@@ -154,16 +155,22 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
     <div id="tools"><button id="free" disabled aria-label="انظر حولك بالماوس دون سحب. اضغط على مفتاح Escape للخروج من هذا الوضع.">انظر حولك</button><button class="pill" id="rooms" aria-haspopup="dialog" aria-controls="list" disabled>الغرف</button></div>
     <div id="fade"></div><div id="busy" role="status" hidden>جارٍ تحميل المشهد…</div>
     <div id="wload" role="progressbar" aria-label="تقدّم تحميل الجولة" aria-valuemin="0" aria-valuemax="100"><div><p>جارٍ تحميل الجولة…</p><span><i id="bar"></i></span></div></div>
-    <div id="list" role="dialog" aria-modal="true" aria-label="اختر غرفة أو موقعًا في البيت" hidden><div><header><button data-lv="0">الدور الأرضي</button><button data-lv="1">الدور الأول</button><button id="shut" aria-label="إغلاق قائمة الغرف">×</button></header><div id="pick"></div></div></div>
+    <div id="list" role="dialog" aria-modal="true" aria-label="اختر غرفة أو موقعًا في البيت" hidden><div><header><button data-lv="0">الدور الأرضي</button><button data-lv="1">الدور الأول</button><button data-lv="2" hidden>السطح</button><button id="shut" aria-label="إغلاق قائمة الغرف">×</button></header><div id="pick"></div></div></div>
   </section>
   <section id="plan" hidden>
-    <div class="bar"><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-label="النسخة ١، المقترح ٤">النسخة ١</a><a href="../version-2/" aria-current="page">النسخة ٢</a></div><div id="kind" class="seg" role="group" aria-label="شكل المخطط"><button data-flat="0">3D</button><button data-flat="1">بدون 3D</button></div><div id="floors" class="seg" role="group" aria-label="الدور"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button></div></div>
+    <div class="bar"><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/">النسخة ١</a><a href="../version-2/" aria-current="page">النسخة ٢</a><a href="../version-3/">النسخة ٣</a></div><div id="kind" class="seg" role="group" aria-label="شكل المخطط"><button data-flat="0">3D</button><button data-flat="1">بدون 3D</button></div><div id="floors" class="seg" role="group" aria-label="الدور"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button><button data-floor="2" hidden>السطح</button></div></div>
     <div id="sheet"></div>
-    <dl id="facts"><div><dt>مساحة الأرض</dt><dd>٥٠٢ م²</dd></div><div><dt>الدور الأرضي</dt><dd>٢٤٠ م²</dd></div><div><dt>الدور الأول</dt><dd>١٨٦ م²</dd></div><div><dt>إجمالي البناء</dt><dd>٤٢٦ م²</dd></div></dl>
-    <p id="about">اضغط على اسم الغرفة لبدء الجولة فيها. الشمال أعلى المخطط. الأبعاد الداخلية بالمتر، ومساحات البناء تقريبية. مكان خزانتي المعاطف والبياضات مقترح لمصعد مستقبلي. حدود مساحة الزجاج ومقاسات الدرج في الفحص افتراضات لم نتحقق من مطابقتها لكود البناء السعودي. التصميم مبدئي، ويجب أن يراجع مكتب هندسي الهيكل والمناسيب واشتراطات البناء قبل التنفيذ.</p>
+    <dl id="facts"><div><dt>الدور الأرضي</dt><dd>٢٠٥ م²</dd></div><div><dt>الدور الأول</dt><dd>١٩٤ م²</dd></div><div><dt>مبنى السطح</dt><dd>٣١ م²</dd></div><div><dt>إجمالي البناء</dt><dd>٤٣٠ م²</dd></div></dl>
+    <p id="about">كل غرف نوم العائلة الخمس في الدور الأول، ومعها مصعد يصل إلى غرفة الوالدين. غرفة العاملة في السطح. باب غرفة السائق من خارج المبنى فقط. الشمال أعلى المخطط. الأبعاد الداخلية بالمتر، ومساحات البناء تقريبية. التصميم مبدئي، ويجب أن يراجع مكتب هندسي الهيكل والمناسيب واشتراطات البناء قبل التنفيذ.</p>
+  </section>
+  <section id="cost" hidden>
+    <div class="bar"><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/">النسخة ١</a><a href="../version-2/" aria-current="page">النسخة ٢</a><a href="../version-3/">النسخة ٣</a></div></div>
+    <div id="bill"></div>
   </section>
 </main>
 <script src="data.js"></script>
+<script src="../shared/costs.js"></script>
+<script src="../shared/cost.js"></script>
 <script src="../shared/app.js"></script>
 </body>
 </html>

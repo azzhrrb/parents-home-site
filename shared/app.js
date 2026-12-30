@@ -1,14 +1,16 @@
-// The page of both versions: pictures, a walk through the house and a clickable plan. The walk itself is each version's own walk.js.
+// The page of all versions: pictures, a walk through the house, a clickable plan and the cost. The walk itself is each version's own walk.js.
 // Each version's index.html and data.js stay the source of its texts and rooms. Switching version swaps them in place, without loading a new page.
 {
 const $ = id => document.getElementById(id);
-const folder = () => location.pathname.includes('/version-2') ? 'version-2' : 'proposal-4', root = new URL('../', location.href.split(/[?#]/)[0]).href, base = v => root + v + '/';
+const ALL = ['proposal-4', 'version-2', 'version-3'], folder = () => ALL.find(v => location.pathname.includes('/' + v)) || ALL[0], root = new URL('../', location.href.split(/[?#]/)[0]).href, base = v => root + v + '/';
 let ver = folder(), { rooms, stills } = DATA;
+// a version without 3D yet has no stills: its plan and cost work, pictures and walk say so
+const waiting = () => !stills.length;
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 // Keep measurements numeric for the plan's label sizing and localize only the displayed text.
 const ar = n => String(n).replace(/[0-9.]/g, c => c === '.' ? '٫' : '٠١٢٣٤٥٦٧٨٩'[c]);
-const digits = n => ver === 'version-2' ? ar(n) : n;
+const digits = n => ver === 'proposal-4' ? n : ar(n), FLOORS = ['الدور الأرضي', 'الدور الأول', 'السطح'];
 let mode = 'out', room = null, planFloor = 0, flat = false;
 
 // ------------------------------------------------------------------- tabs
@@ -31,7 +33,9 @@ const picture = (s, i) => {
   f.style.setProperty('--p', (s.focus ?? 50) + '%'); return f;
 };
 function pictures(id) {
-  seen?.disconnect(); arrived(); shot = Math.max(0, stills.findIndex(s => s.id === id));
+  seen?.disconnect(); arrived(); const w = waiting(); $('prev').hidden = $('next').hidden = $('enter').hidden = w; document.querySelector('nav [data-mode=tour]').disabled = w; document.querySelector('#kind [data-flat="0"]').disabled = w;
+  if (w) { shot = 0; $('reel').replaceChildren(el('figure', { className: 'soon' }, el('img', { src: base(ver) + 'img/flat0.svg', alt: 'مخطط الدور الأرضي' }))); $('cap').textContent = 'المخطط والتكلفة جاهزان. الصور قيد التجهيز.'; return; }
+  shot = Math.max(0, stills.findIndex(s => s.id === id));
   $('reel').replaceChildren(...stills.map(picture)); const at = $('reel').children[shot]; at.querySelector('img').loading = 'eager';
   if (shot) at.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' }); else $('reel').scrollLeft = 0;
   seen = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; const i = [...$('reel').children].indexOf(e.target); if (target >= 0 && i !== target) return; arrived(); shot = i; caption(); }), { root: $('reel'), threshold: .6 });
@@ -47,7 +51,7 @@ const go = i => {
 };
 for (const t of ['pointerdown', 'wheel']) $('reel').addEventListener(t, arrived, { passive: true });
 $('prev').onclick = () => go(shot - 1); $('next').onclick = () => go(shot + 1); $('enter').onclick = () => enter(stills[shot].room || 'gate');
-addEventListener('keydown', e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (mode === 'out' && s) { e.preventDefault(); go(shot + s); } });
+addEventListener('keydown', e => { const s = { ArrowLeft: 1, ArrowRight: -1 }[e.key]; if (mode === 'out' && s && !waiting()) { e.preventDefault(); go(shot + s); } });
 
 // -------------------------------------------------------------------- walk
 let script, request = 0, walkVer = null;     // the walk of one version stays loaded; the other version's walk needs a fresh page
@@ -58,7 +62,7 @@ function failed(e) { console.warn('walk:', e?.message || e); if (mode !== 'tour'
 let labelledRooms;
 function labelTour(id) {
   const h = window.Walk.w?.rooms;
-  if (ver !== 'version-2' || !h?.[id] || h === labelledRooms) return;
+  if (ver === 'proposal-4' || !h?.[id] || h === labelledRooms) return;
   labelledRooms = h;
   for (const [key, r] of Object.entries(h)) {
     if (rooms[key]) r.ar = rooms[key].ar;
@@ -103,11 +107,13 @@ addEventListener('keydown', e => {
 const pics = new Map();       // plan drawings already fetched, so a second look is instant
 function drawing(v, f, simple) {
   const src = base(v) + (simple ? `img/flat${f}.svg` : `img/plan${f}.webp`); let img = pics.get(src);
-  if (!img) { img = el('img', { src, alt: `مخطط ${f ? 'الدور الأول' : 'الدور الأرضي'} ${simple ? 'بدون 3D' : 'مع الأثاث'}`, width: 1760, height: 3060, decoding: 'async' }); img.onerror = () => pics.delete(src); if (!simple) img.style.background = `url("${base(v)}img/plan${f}.s.webp") 0 0/100% 100%`; pics.set(src, img); }
+  if (!img) { img = el('img', { src, alt: `مخطط ${FLOORS[f]} ${simple ? 'بدون 3D' : 'مع الأثاث'}`, width: 1760, height: 3060, decoding: 'async' }); img.onerror = () => pics.delete(src); if (!simple) img.style.background = `url("${base(v)}img/plan${f}.s.webp") 0 0/100% 100%`; pics.set(src, img); }
   return img;
 }
 let turn = 0;
+const floors = () => Math.max(...Object.values(rooms).map(r => r.floor)) + 1;
 function plan(f) {
+  f = Math.min(f, floors() - 1); if (waiting()) flat = true; document.querySelectorAll('#floors [data-floor="2"],#list [data-lv="2"]').forEach(b => { b.hidden = floors() < 3; });
   planFloor = f; press('#floors button', b => +b.dataset.floor === f); press('#kind button', b => !!+b.dataset.flat === flat);
   // the old drawing stays until the new one can be shown whole; on a slow line a small preview comes first
   const current = ++turn, img = drawing(ver, f, flat), show = () => { if (current === turn) sheet(img, f); };
@@ -159,56 +165,62 @@ function change(v, push) {
   const mine = pending = home(v).then(h => {
     if (mine !== pending) return pending;
     const shown = stills[shot]?.id; h.words ||= { title: h.doc.title, ...Object.fromEntries(TEXTS.map(q => [q, h.doc.querySelector(q)?.innerHTML || ''])) };
-    if (push) history.pushState(null, '', base(v) + (mode === 'plan' ? spot() : '#out'));
+    if (push) history.pushState(null, '', base(v) + (mode === 'plan' ? (h.data.stills.length ? spot() : '#flat') : mode === 'cost' ? '#cost' : '#out'));
     ver = v; ({ rooms, stills } = h.data); if (!rooms[room]) room = null; pending = null;
     document.title = h.words.title; for (const q of TEXTS) { const n = document.querySelector(q); if (n) { n.innerHTML = h.words[q]; n.hidden = !h.words[q]; } }
     $('note').hidden = true; $('wload').style.backgroundImage = `url("${base(v)}img/front.webp")`;
-    pictures(shown); if (mode === 'plan') plan(planFloor); else $('sheet').replaceChildren(); ahead();
-  }).catch(() => { if (mine === pending) location.href = base(v) + (mode === 'plan' ? spot() : ''); });
+    pictures(shown); if (mode === 'plan') plan(planFloor); else $('sheet').replaceChildren(); if (mode === 'cost') cost(); ahead();
+  }).catch(() => { if (mine === pending) location.href = base(v) + (mode === 'plan' ? spot() : mode === 'cost' ? '#cost' : ''); });
   return mine;
 }
 document.querySelectorAll('.ver a').forEach(a => {
   a.dataset.v = a.getAttribute('href').replace(/[./]/g, '');
   a.onclick = e => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return; e.preventDefault(); if (a.dataset.v !== wanted) change(a.dataset.v, true); };
 });
-// get the next likely clicks ready while nothing else is going on: the drawings of this version, then the other version
+// get the next likely clicks ready while nothing else is going on: the drawings of this version, then the other versions
 const idle = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 2500 }) : f => setTimeout(f, 400), load = i => i.decode().catch(() => {});
 let ready = '';
 function ahead() {
-  if (navigator.connection?.saveData || mode === 'tour') return; const v = ver, o = v === 'version-2' ? 'proposal-4' : 'version-2';
-  if (ready === v + mode) return; ready = v + mode;
+  if (navigator.connection?.saveData || mode === 'tour') return; const v = ver; if (ready === v + mode) return; ready = v + mode;
   idle(async () => {
-    try {
-      const h = await home(o); for (const w of mode === 'plan' ? [v, o] : [v]) for (const s of [true, false]) for (const f of [0, 1]) { if (mode === 'tour') return void (ready = ''); await load(drawing(w, f, s)); }
-      if (mode === 'out') { const s = h.data.stills.find(s => s.id === stills[shot]?.id) || h.data.stills[0]; const p = document.createElement('img'), tall = matchMedia('(max-aspect-ratio: 3/5)').matches, u = base(o) + 'img/' + s.id; p.sizes = 'max(100vw, 160vh)'; if (tall) p.src = u + '.p.webp'; else { p.srcset = `${u}.m.webp 1200w, ${u}.webp 1920w`; p.src = u + '.webp'; } await load(p); }
-    } catch {}
+    const got = await Promise.all(ALL.map(o => home(o).then(h => [o, h.data], () => null))), left = () => mode === 'tour' || ver !== v;
+    for (const [o, d] of got.filter(Boolean).sort((a, b) => (b[0] === v) - (a[0] === v))) {
+      if (mode === 'plan') { const n = Math.max(...Object.values(d.rooms).map(r => r.floor)) + 1; for (const simple of d.stills.length ? [flat, !flat] : [true]) for (let f = 0; f < n; f++) { if (left()) return void (ready = ''); await load(drawing(o, f, simple)); } }
+      if (mode === 'out' && o !== v && d.stills.length) { if (left()) return void (ready = ''); const s = d.stills.find(s => s.id === stills[shot]?.id) || d.stills[0], p = document.createElement('img'), u = base(o) + 'img/' + s.id; p.sizes = 'max(100vw, 160vh)'; if (matchMedia('(max-aspect-ratio: 3/5)').matches) p.src = u + '.p.webp'; else { p.srcset = `${u}.m.webp 1200w, ${u}.webp 1920w`; p.src = u + '.webp'; } await load(p); }
+    }
   });
 }
+
+// ------------------------------------------------------------------- cost
+const cost = () => window.Cost?.show($('bill'), ver);
+if (window.Cost) window.Cost.pick = v => { if (v !== wanted) change(v, true); };
 
 // ----------------------------------------------------------------- routing
 const spot = () => flat ? '#flat' : '#plan';
 function set(m, swap) {
-  mode = m; for (const k of ['out', 'tour', 'plan']) $(k).hidden = k !== m; if (m !== 'tour') window.Walk?.close();
+  mode = m; for (const k of ['out', 'tour', 'plan', 'cost']) $(k).hidden = k !== m; if (m !== 'tour') window.Walk?.close();
   press('nav button', b => b.dataset.mode === m); if (m === 'out') $('reel').children[shot]?.scrollIntoView({ behavior: 'instant', inline: 'center', block: 'nearest' });
-  const h = m === 'tour' ? '#' + room : m === 'plan' ? spot() : '#out'; if (location.hash !== h) history[swap ? 'replaceState' : 'pushState'](null, '', h);
+  const h = m === 'tour' ? '#' + room : m === 'plan' ? spot() : m === 'cost' ? '#cost' : '#out'; if (location.hash !== h) history[swap ? 'replaceState' : 'pushState'](null, '', h);
   ahead();
 }
 function enter(id) {
+  if (waiting() && !pending) return;
   if (pending) { const wait = pending; wait.then(() => enter(rooms[id] ? id : 'gate')); return; }
   room = id; if (walkVer && walkVer !== ver) { if (location.hash !== '#' + id) history.pushState(null, '', '#' + id); location.reload(); return; }
   set('tour'); walk(id);
 }
-document.querySelectorAll('nav button').forEach(b => { b.onclick = () => { const m = b.dataset.mode; if (m === mode) return; if (m === 'tour') return enter(room || 'gate'); if (m === 'plan') plan(room ? rooms[room]?.floor || 0 : planFloor); set(m); }; });
+document.querySelectorAll('nav button').forEach(b => { b.onclick = () => { const m = b.dataset.mode; if (m === mode) return; if (m === 'tour') return enter(room || 'gate'); if (m === 'cost') cost(); if (m === 'plan') plan(room ? rooms[room]?.floor || 0 : planFloor); set(m); }; });
 const route = async () => {
   if (folder() !== wanted) { await change(folder(), false); if (folder() !== ver) return; }
   const h = location.hash.slice(1);
   if (!$('list').hidden && !history.state?.list) {
     const choose = closed(); if (choose && mode === 'tour' && h === room) return choose();
   }
-  if (Object.prototype.hasOwnProperty.call(rooms, h)) {
+  if (h === 'cost') { cost(); set('cost'); }
+  else if (Object.prototype.hasOwnProperty.call(rooms, h) && !waiting()) {
     if (mode !== 'tour' || room !== h) enter(h);
     else if (history.state?.list) list();
-  } else if (h === 'plan' || h === 'flat') { flat = h === 'flat'; if (mode !== 'plan') $('sheet').replaceChildren(); set('plan'); plan(planFloor); } else set('out', true);
+  } else if (h === 'plan' || h === 'flat') { flat = h === 'flat' || waiting(); if (mode !== 'plan') $('sheet').replaceChildren(); set('plan'); plan(planFloor); } else set('out', true);
 };
 addEventListener('popstate', route); addEventListener('hashchange', route); mark(ver); pictures(); route();
 }
