@@ -11,7 +11,7 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 // Keep measurements numeric for the plan's label sizing and localize only the displayed text.
 const ar = n => String(n).replace(/[0-9.]/g, c => c === '.' ? '٫' : '٠١٢٣٤٥٦٧٨٩'[c]);
-const FRESH = '3012g';      // change when a plan changes: browsers then drop their old copies of the drawings and rooms
+const FRESH = '3012h';      // change when a plan changes: browsers then drop their old copies of the drawings and rooms
 const digits = n => ver === 'proposal-4' ? n : ar(n), FLOORS = ['الدور الأرضي', 'الدور الأول', 'السطح'];
 let mode = 'out', room = null, planFloor = 0, flat = false;
 
