@@ -116,8 +116,14 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
 #facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:16px auto 0}#facts dt{font-size:14px;color:#4c3d2c}#facts dd{margin:0;font-weight:600;font-size:18px}
 @media(max-width:480px){#facts{grid-template-columns:1fr 1fr}}
 #sheet .dim{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));background:#241c14;color:#fff;border-radius:6px;padding:.15em .6em;font-size:clamp(11px,2.2cqw,14px);font-weight:500;white-space:nowrap;direction:ltr;pointer-events:none}
+#sheet .mark{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));white-space:pre;text-align:center;line-height:1.15;font-size:clamp(10px,1.9cqw,12.5px);color:#4c3d2c;pointer-events:none}#sheet .gate{font-weight:600;color:#8a2a18}
+#sheet img{aspect-ratio:17.6/30.6}
 #plan p{max-width:640px;margin:14px auto 0;font-size:14px;color:#4c3d2c}
 @media(min-width:900px){#map{width:128px}.foot{padding-inline:32px}}
+/* wide screens: the buttons, areas and notes stay beside the plan while it scrolls */
+.side{display:contents}
+@media(max-width:899px){#plan:not([hidden]){display:flex;flex-direction:column}#plan>.side>*,#sheet{width:100%;flex:none}.bar{order:0}#sheet{order:1}#plan #facts{order:2}#plan #about{order:3}}
+@media(min-width:900px){#plan:not([hidden]){display:grid;grid-template-columns:300px minmax(0,640px);justify-content:center;gap:0 28px;align-items:start}.side{display:block;position:sticky;top:0}.side .bar{justify-content:flex-start}.side #facts{grid-template-columns:1fr 1fr;gap:12px}#plan #sheet{width:100%;margin:0}}
 @media(max-width:420px){.ver a,#floors button,#kind button{padding:0 12px}nav button{padding:0 11px}.pill{padding:0 12px}.foot p{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -159,10 +165,12 @@ kbd{font:600 14px/1 'IBM Plex Sans Arabic',system-ui,sans-serif;display:inline-g
     <div id="list" role="dialog" aria-modal="true" aria-label="الغرف" hidden><div><header><button data-lv="0">الدور الأرضي</button><button data-lv="1">الدور الأول</button><button data-lv="2" hidden>السطح</button><button id="shut" aria-label="إغلاق">×</button></header><div id="pick"></div></div></div>
   </section>
   <section id="plan" hidden>
+    <div class="side">
     <div class="bar"><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-current="page">النسخة ١</a><a href="../version-2/">النسخة ٢</a></div><div id="kind" class="seg" role="group" aria-label="شكل المخطط"><button data-flat="0">3D</button><button data-flat="1">بدون 3D</button></div><div id="floors" class="seg" role="group" aria-label="الدور"><button data-floor="0">الدور الأرضي</button><button data-floor="1">الدور الأول</button><button data-floor="2" hidden>السطح</button></div></div>
-    <div id="sheet"></div>
     <dl id="facts" hidden></dl>
     <p id="about">الغرف والجدران والأبواب والمقاسات من مخطط المكتب. النوافذ والارتفاعات والتشطيب والأثاث والواجهة تصوّر للتوضيح، لأنها غير موجودة في المخطط.</p>
+    </div>
+    <div id="sheet"></div>
   </section>
   <section id="cost" hidden>
     <div class="bar"><div class="ver seg" role="group" aria-label="نسخة التصميم"><a href="../proposal-4/" aria-current="page">النسخة ١</a><a href="../version-2/">النسخة ٢</a></div></div>

@@ -3,7 +3,7 @@
 {
 const $ = id => document.getElementById(id);
 const ALL = ['proposal-4', 'version-2'], folder = () => ALL.find(v => location.pathname.includes('/' + v)) || ALL[0], root = new URL('../', location.href.split(/[?#]/)[0]).href, base = v => root + v + '/';
-let ver = folder(), { rooms, stills } = DATA;
+let ver = folder(), { rooms, stills, notes = [] } = DATA;
 // a version without 3D yet has no stills: its plan and cost work, pictures and walk say so
 const waiting = () => !stills.length, walks = list => list.some(s => s.room), noTour = () => !walks(stills);      // no pictures yet; pictures but no tour and no 3D plan
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -116,9 +116,15 @@ function plan(f) {
   f = Math.min(f, floors() - 1); if (noTour()) flat = true; document.querySelectorAll('#floors [data-floor="2"],#list [data-lv="2"]').forEach(b => { b.hidden = floors() < 3; });
   planFloor = f; press('#floors button', b => +b.dataset.floor === f); press('#kind button', b => !!+b.dataset.flat === flat);
   // the old drawing stays until the new one can be shown whole; on a slow line a small preview comes first
-  const current = ++turn, img = drawing(ver, f, flat), show = () => { if (current === turn) sheet(img, f); };
+  const current = ++turn, img = drawing(ver, f, flat), show = () => { if (current === turn) { sheet(img, f); place(); } };
   if (!$('sheet').children.length) return show();
   Promise.race([img.decode().catch(() => {}), new Promise(ok => setTimeout(ok, 150))]).then(show);
+}
+// a plan taller than the screen opens on the house and its entrances, not on the empty back yard
+let placed;
+function place() {
+  if (placed === ver) return; placed = ver; if (!noTour()) return;
+  const p = $('plan'), extra = $('sheet').getBoundingClientRect().bottom - p.getBoundingClientRect().bottom + 12; if (extra > 0) p.scrollTop += extra;
 }
 function sheet(img, f) {
   $('sheet').className = flat ? 'flat' : '';
@@ -127,8 +133,10 @@ function sheet(img, f) {
       const b = el('button', { className: r.size && r.size.split('×').reduce((a, n) => a * parseFloat(n), 1) < 7 ? 'tiny' : '' }, el('b', { textContent: (r.short || r.ar).replace(' / ', '\n') })); b.dataset.id = id; b.setAttribute('aria-label', r.ar + (r.size ? '، ' + digits(r.size) : '')); if (r.size) b.append(el('small', { textContent: digits(r.size) }));
       b.style.left = (r.label[0] + .3) / 17.6 * 100 + '%'; b.style.top = (30.3 - r.label[1]) / 30.6 * 100 + '%'; return b;
     }),
+    // gates, ramps and roof equipment: names only
+    ...notes.filter(n => n.floor === f).map(n => { const s = el('span', { className: n.gate ? 'mark gate' : 'mark', textContent: n.ar.replace(' / ', '\n') }); s.style.left = (n.at[0] + .3) / 17.6 * 100 + '%'; s.style.top = (30.3 - n.at[1]) / 30.6 * 100 + '%'; s.style.setProperty('--r', (n.turn || 0) + 'deg'); return s; }),
     // sides of the plot, in metres
-    ...[[8.5, 30, '17.00', 0], [17, 15, '30.00', 90], [0, 17, '26.00', 90], [10.5, 0, '13.00', 0], [2, 2, '5.66', 45]].map(([x, y, t, r]) => { const d = el('span', { className: 'dim', textContent: digits(t) + ' م' }); d.style.left = (x + .3) / 17.6 * 100 + '%'; d.style.top = (30.3 - y) / 30.6 * 100 + '%'; d.style.setProperty('--r', r + 'deg'); return d; }));
+    ...[[8.5, 30, '17.00', 0], [17, 15, '30.00', 90], [0, 17, '26.00', 90], [notes.length ? 13.5 : 10.5, 0, '13.00', 0], notes.length ? [3.2, .8, '5.66', 45] : [2, 2, '5.66', 45]].map(([x, y, t, r]) => { const d = el('span', { className: 'dim', textContent: digits(t) + ' م' }); d.style.left = (x + .3) / 17.6 * 100 + '%'; d.style.top = (30.3 - y) / 30.6 * 100 + '%'; d.style.setProperty('--r', r + 'deg'); return d; }));
   fit();
 }
 // a label wider than its room shows the name only
@@ -166,7 +174,7 @@ function change(v, push) {
     if (mine !== pending) return pending;
     const shown = stills[shot]?.id; h.words ||= { title: h.doc.title, ...Object.fromEntries(TEXTS.map(q => [q, h.doc.querySelector(q)?.innerHTML || ''])) };
     if (push) history.pushState(null, '', base(v) + (mode === 'plan' ? (walks(h.data.stills) ? spot() : '#flat') : mode === 'cost' ? '#cost' : '#out'));
-    ver = v; ({ rooms, stills } = h.data); if (!rooms[room]) room = null; pending = null;
+    ver = v; ({ rooms, stills, notes = [] } = h.data); if (!rooms[room]) room = null; pending = null;
     document.title = h.words.title; for (const q of TEXTS) { const n = document.querySelector(q); if (n) { n.innerHTML = h.words[q]; n.hidden = !h.words[q]; } }
     $('note').hidden = true; $('wload').style.backgroundImage = `url("${base(v)}img/front.webp")`;
     pictures(shown); if (mode === 'plan') plan(planFloor); else $('sheet').replaceChildren(); if (mode === 'cost') cost(); ahead();
