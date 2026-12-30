@@ -2,7 +2,7 @@
 // Numbers come from costs.js (written by financials/versions.py), in thousand SAR. Two scopes: 'build' = the building alone (the main figure), 'full' = with furniture and kitchen.
 // a group = { name, sum: [low, likely, high], lines: [key, name, driver, low, likely, high, basis] }
 window.Cost = (() => {
-const LEVEL = ['الأقل', 'المرجّح', 'الأعلى'], ORDER = ['proposal-4', 'version-2'], CAP = 1000;
+const LEVEL = ['الأقل', 'المرجّح', 'الأعلى'], ORDER = ['proposal-4', 'version-2', 'version-3'], CAP = 1000;
 const ar = n => n.toLocaleString('ar-SA-u-nu-arab'), sar = k => ar(k * 1000), nameOf = v => 'النسخة ' + ar(ORDER.indexOf(v) + 1);
 const SOURCES = [['سعر متر البناء والعمالة', 'https://arblancers.com/tools/building-price-per-meter'], ['أسعار الحديد', 'https://saudimaterialprices.com/prices/rebar-16mm-national/'], ['أسعار الخرسانة', 'https://albiladdaily.com/2026/12/28/تراجع-جماعي-لأسعار-الخرسانة-الجاهزة-خ/'],
   ['أسعار البلك', 'https://gaamor.com/shop/'], ['أسعار الشبابيك في مكة', 'https://qusooralsultan.sa/double-glazing/'], ['أسعار البلاط', 'https://luxuryland.sa/products/fujian-porcelain-6060-mtb-6008'], ['أسعار اللياسة', 'https://alittihad.sa/plastering-price-per-meter-saudi-2025/'], ['أسعار الدهان', 'https://dahanat.com/articles/painting-prices'], ['أسعار الجبس', 'https://dark4decor.com/prices'], ['رسوم رخص البناء', 'https://momah.gov.sa/sites/default/files/2025-11/layht%20rswm%20alkhdmat%20albldyt.pdf#page=9'],
@@ -15,13 +15,13 @@ const CSS = `
 :where(.c-root :is(h2,h3,p,ul,dl,dd)){margin:0;padding:0}.c-root h2{font-size:22px;line-height:1.3;font-weight:600}.c-root h2~h2{margin:36px 0 4px}.c-soft+.c-r{margin-top:8px}
 .c-big{font-size:clamp(38px,11vw,56px);font-weight:600;line-height:1.15;margin-top:4px}.c-big small{font-size:18px;font-weight:500}
 .c-soft{color:#5c4b38;font-size:15px}
-/* the summary: version 1 is always rust, version 2 always teal; the paler end of a bar is furniture and kitchen */
-.c-v0{--v:#a8481f;--w:#d9a07f}.c-v1{--v:#2f5d62;--w:#94b0ae}.c-dot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--v);margin-inline-end:7px;vertical-align:-1px}
+/* the summary: version 1 is always rust, version 2 teal, version 3 ochre; the paler end of a bar is furniture and kitchen */
+.c-v0{--v:#a8481f;--w:#d9a07f}.c-v1{--v:#2f5d62;--w:#94b0ae}.c-v2{--v:#b07d12;--w:#dfc488}.c-dot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--v);margin-inline-end:7px;vertical-align:-1px}
 .c-chart{position:relative;margin-top:14px;padding-top:26px}.c-cap{position:absolute;top:0;bottom:0;width:0;border-inline-start:2px solid #241c14;z-index:1}.c-cap span{position:absolute;top:-3px;inset-inline-end:7px;white-space:nowrap;font-size:14px;font-weight:500}
 .c-bar{padding:6px 0 10px}.c-bar p{display:flex;justify-content:space-between;gap:12px}.c-bar p>*{background:#f6ecda;position:relative;z-index:2}.c-bar p strong{font-weight:600}.c-bar p+div{margin-top:4px}
 .c-fill{display:flex;gap:2px;height:28px}.c-fill i{display:block;background:var(--v)}.c-fill i+i,.c-fill i:last-child{border-radius:4px 0 0 4px}.c-fill i+i{background:var(--w)}.c-fill i:first-child:not(:last-child){border-radius:0}
-.c-tab{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);margin-top:14px;align-items:baseline}.c-tab>*{padding:8px 0;border-top:1px solid #e2d2b3;line-height:1.35;height:100%}.c-tab>:nth-child(3n+1){color:#5c4b38;font-size:15px;padding-inline-end:10px}.c-tab>:not(:nth-child(3n+1)){text-align:end;font-weight:600}.c-tab>:nth-child(-n+3){border:0;font-size:15px}
-.c-pair{display:grid;grid-template-columns:112px 1fr 72px;gap:3px 10px;align-items:center;padding:8px 0;border-top:1px solid #e2d2b3;line-height:1.3}.c-pair b{grid-row:1/3;font-weight:500;font-size:15px}.c-pair i{display:block;height:12px;border-radius:4px 0 0 4px;background:var(--v)}.c-pair span{font-size:14px;text-align:end}
+.c-tab{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(var(--c),minmax(0,1fr));margin-top:14px;align-items:stretch}.c-tab>*{padding:8px 0;border-top:1px solid #e2d2b3;line-height:1.35;height:100%}.c-tab>.c-k{color:#5c4b38;font-size:15px;padding-inline-end:10px}.c-tab>:not(.c-k){text-align:end;font-weight:600}.c-tab>.c-h{border:0;font-size:15px}@media(max-width:480px){.c-tab>:not(.c-k){font-size:14px}.c-tab>.c-h .c-dot{margin-inline-end:4px}}
+.c-pair{display:grid;grid-template-columns:112px 1fr 72px;gap:3px 10px;align-items:center;padding:8px 0;border-top:1px solid #e2d2b3;line-height:1.3}.c-pair b{grid-row:1/span var(--c);font-weight:500;font-size:15px}.c-pair i{display:block;height:12px;border-radius:4px 0 0 4px;background:var(--v)}.c-pair span{font-size:14px;text-align:end}
 /* one row of the list: name, low, likely, high. On a phone: name and likely on top, the rest small under them */
 .c-r{display:grid;grid-template-columns:1fr auto;gap:0 14px;padding:6px 0;border-top:1px solid #e2d2b3;line-height:1.4}
 .c-r b{font-weight:500}.c-lo i{font-style:normal}.c-r .c-lo{font-size:14px;color:#5c4b38}.c-r .c-lo{grid-row:2;grid-column:2;white-space:nowrap}.c-r strong{grid-row:1;grid-column:2;font-weight:600;white-space:nowrap;text-align:end}
@@ -51,10 +51,10 @@ function split(parts, whole) {
 const span = x => `<span class="c-lo"><i>من </i><span>${sar(x[0])}</span><i> إلى </i><span>${sar(x[2])}</span></span>`;
 const row = (name, value, attr = '', cls = '') => `<div class="c-r ${cls}" ${attr}><b>${name}</b><strong>${value}</strong></div>`;
 const signed = n => n === 0 ? 'لا فرق' : `${n > 0 ? 'أكثر' : 'أقل'} بـ ${sar(Math.abs(n))}`;
-// version 2 against version 1, line by line on the likely price, the reserve included, so the list adds up to the whole difference
-function differ(sc) {
+// a version against the one before it (version 1 against version 2), line by line on the likely price, the reserve included, so the list adds up to the whole difference
+function differ(sc, a, b) {
   const get = v => new Map(COSTS[v][sc].groups.flatMap(g => g.lines.length ? g.lines.map(l => [l[0], [l[1], l[4]]]) : [['reserve', [g.name, g.sum[1]]]]));
-  const A = get(ORDER[0]), B = get(ORDER[1]), out = [];
+  const A = get(a), B = get(b), out = [];
   for (const k of new Set([...A.keys(), ...B.keys()])) { const x = A.get(k), y = B.get(k), d = (y?.[1] ?? 0) - (x?.[1] ?? 0); if (d) out.push([(y || x)[0], d]); }
   return out.sort((x, y) => Math.abs(y[1]) - Math.abs(x[1]));
 }
@@ -67,7 +67,7 @@ function show(el, ver) {
   // the summary compares the versions: one scale for the totals, one for the groups
   const tone = v => 'c-v' + ORDER.indexOf(v), wide = Math.max(CAP * 1.05, ...all.map(v => COSTS[v].full.total[1])), part = (v, g) => COSTS[v][scope].groups.find(x => x.name === g)?.sum[1] ?? 0;
   const names = [...new Set(all.flatMap(v => COSTS[v][scope].groups.map(g => g.name)))].sort((a, b) => Math.max(...all.map(v => part(v, b))) - Math.max(...all.map(v => part(v, a)))), tall = Math.max(...all.flatMap(v => names.map(g => part(v, g))));
-  const dif = all.length > 1 ? differ(scope) : [], gap = dif.reduce((a, x) => a + x[1], 0);
+  const at = Math.max(1, all.indexOf(ver)), two = all.slice(at-1, at+1), dif = two.length > 1 ? differ(scope, ...two) : [], gap = dif.reduce((a, x) => a + x[1], 0);
   el.innerHTML = `<div class="c-root">
 <div class="c-seg" role="group" aria-label="ما الذي يشمله الرقم" style="--i:${build ? 0 : 1}">${[['build', 'البناء فقط'], ['full', 'مع الأثاث والمطبخ']].map(([k, n]) => `<button data-s="${k}" aria-pressed="${k === scope}">${n}</button>`).join('')}</div>
 <div class="c-page"><h2>${build ? 'التكلفة التقديرية للبناء' : 'التكلفة التقديرية مع الأثاث والمطبخ'}، ${nameOf(ver)}</h2><p class="c-big">${sar(t[1])} <small>ريال</small></p>
@@ -75,17 +75,17 @@ function show(el, ver) {
 <h2>الملخص</h2>
 <div class="c-chart"><div class="c-cap" style="inset-inline-start:${CAP / wide * 100}%"><span>حد المليون</span></div>
 ${all.map(v => { const b = COSTS[v].build.total[1], f = COSTS[v].full.total[1]; return `<div class="c-bar ${tone(v)}" data-bar="${v}"><p><span>${nameOf(v)}</span><strong>${sar(f)}</strong></p><div class="c-fill" aria-hidden="true"><i style="width:${b / wide * 100}%"></i><i style="width:${(f - b) / wide * 100}%"></i></div><p class="c-soft"><span>البناء ${sar(b)}، والأثاث والمطبخ ${sar(f - b)}</span></p></div>`; }).join('')}</div>
-<div class="c-tab" style="${all.length < 2 ? 'grid-template-columns:1fr 1fr' : ''}"><span></span>${all.map(v => `<span class="${tone(v)}"><i class="c-dot"></i>${nameOf(v)}</span>`).join('')}
-${[['المساحة', v => ar(COSTS[v].q.built) + '\u00a0م²', 'area'], [build ? 'سعر متر البناء' : 'سعر المتر مع الأثاث', v => ar(Math.round(COSTS[v][scope].total[1] * 1000 / COSTS[v].q.built)), 'per'], [`القسط الشهري، ${ar(YEARS)} سنة`, v => ar(owed(COSTS[v][scope].total[1])[0]), 'm'], ['المجموع مع أرباح البنك', v => ar(owed(COSTS[v][scope].total[1])[1]), 'a']].map(([n, f, k]) => `<span>${n}</span>${all.map(v => `<span data-t="${k}" data-v2="${v}">${f(v)}</span>`).join('')}`).join('')}</div>
+<div class="c-tab" style="--c:${all.length}"><span class="c-k c-h"></span>${all.map(v => `<span class="c-h ${tone(v)}"><i class="c-dot"></i>${nameOf(v)}</span>`).join('')}
+${[['المساحة', v => ar(COSTS[v].q.built) + '\u00a0م²', 'area'], [build ? 'سعر متر البناء' : 'سعر المتر مع الأثاث', v => ar(Math.round(COSTS[v][scope].total[1] * 1000 / COSTS[v].q.built)), 'per'], [`القسط الشهري، ${ar(YEARS)} سنة`, v => ar(owed(COSTS[v][scope].total[1])[0]), 'm'], ['المجموع مع أرباح البنك', v => ar(owed(COSTS[v][scope].total[1])[1]), 'a']].map(([n, f, k]) => `<span class="c-k">${n}</span>${all.map(v => `<span data-t="${k}" data-v2="${v}">${f(v)}</span>`).join('')}`).join('')}</div>
 <h2>أين يذهب المال؟</h2><p class="c-soft">${all.map(v => `<span class="${tone(v)}"><i class="c-dot"></i>${nameOf(v)}</span>`).join('&emsp;')}</p>
-<div style="margin-top:8px">${names.map(g => `<div class="c-pair" data-p><b>${g}</b>${all.map(v => { const x = part(v, g); return `<i class="${tone(v)}" style="width:${x / tall * 100}%"></i><span>${x ? sar(x) : 'لا يوجد'}</span>`; }).join('')}</div>`).join('')}</div>
+<div style="margin-top:8px;--c:${all.length}">${names.map(g => `<div class="c-pair" data-p><b>${g}</b>${all.map(v => { const x = part(v, g); return `<i class="${tone(v)}" style="width:${x / tall * 100}%"></i><span>${x ? sar(x) : 'لا يوجد'}</span>`; }).join('')}</div>`).join('')}</div>
 <h2>كل البنود</h2>
 <div class="c-list"><div class="c-hd" aria-hidden="true">${LEVEL.map(n => `<span>${n}</span>`).join('')}</div>
 ${G.map((g, i) => `<div class="c-g" data-g="${g.name}"><h3>${g.name} <small>${ar(share[i])}٪، ${ar(perM[i])} للمتر</small></h3><strong>${sar(g.sum[1])}</strong>${span(g.sum)}<span class="c-share" aria-hidden="true"><i style="width:${g.sum[1] / big * 100}%"></i></span></div>
 ${g.lines.map(l => `<div class="c-r" data-l="${l[0]}"><b>${l[1]}</b><strong>${sar(l[4])}</strong>${span(l.slice(3, 6))}</div>`).join('')}`).join('')}
 <div class="c-r c-sum" data-all><b>المجموع</b><strong>${sar(t[1])}</strong>${span(t)}</div></div>
-${dif.length ? `<h2>الفرق بين النسختين</h2>
-${all.map(v => row(nameOf(v) + (COSTS[v].lift ? '، مع مصعد' : '، دون مصعد'), sar(COSTS[v][scope].total[1]), `data-v="${v}"`)).join('')}
+${dif.length ? `<h2>الفرق بين ${nameOf(two[0])} و${nameOf(two[1])}</h2>
+${two.map(v => row(nameOf(v) + (COSTS[v].lift ? '، مع مصعد' : '، دون مصعد'), sar(COSTS[v][scope].total[1]), `data-v="${v}"`)).join('')}
 ${dif.map(x => row(x[0], signed(x[1]), 'data-d')).join('')}
 <div class="c-r c-sum" style="margin-top:0"><b>الفرق كله</b><strong data-gap>${signed(gap)}</strong></div>` : ''}
 <h2>كيف يمكن التوفير؟</h2>

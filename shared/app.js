@@ -2,7 +2,7 @@
 // Each version's index.html and data.js stay the source of its texts and rooms. Switching version swaps them in place, without loading a new page.
 {
 const $ = id => document.getElementById(id);
-const ALL = ['proposal-4', 'version-2'], folder = () => ALL.find(v => location.pathname.includes('/' + v)) || ALL[0], root = new URL('../', location.href.split(/[?#]/)[0]).href, base = v => root + v + '/';
+const ALL = ['proposal-4', 'version-2', 'version-3'], folder = () => ALL.find(v => location.pathname.includes('/' + v)) || ALL[0], root = new URL('../', location.href.split(/[?#]/)[0]).href, base = v => root + v + '/';
 let ver = folder(), { rooms, stills, notes = [], plan: drawn } = DATA;      // drawn: a newer plan than the one the pictures and the walk were made from
 const onPlan = () => drawn?.rooms || rooms, marks = () => drawn?.notes || notes, flatOnly = () => noTour() || !!drawn;
 // a version without 3D yet has no stills: its plan and cost work, pictures and walk say so
@@ -11,7 +11,7 @@ const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 // Keep measurements numeric for the plan's label sizing and localize only the displayed text.
 const ar = n => String(n).replace(/[0-9.]/g, c => c === '.' ? '٫' : '٠١٢٣٤٥٦٧٨٩'[c]);
-const FRESH = '3012h';      // change when a plan changes: browsers then drop their old copies of the drawings and rooms
+const FRESH = '3112a';      // change when a plan changes: browsers then drop their old copies of the drawings and rooms
 const digits = n => ver === 'proposal-4' ? n : ar(n), FLOORS = ['الدور الأرضي', 'الدور الأول', 'السطح'];
 let mode = 'out', room = null, planFloor = 0, flat = false;
 
