@@ -57,7 +57,7 @@ function walk(on) {
 // ------------------------------------------------------------------- open what the address says
 function open() {
   const [m, v] = location.hash.slice(1).split('/'); ver = all.includes(v) ? v : all[0]; mode = $(m)?.tagName === 'SECTION' ? m : 'plan';
-  const flat = !!PLANS[ver].flat, only = m => flat && (m === 'walk' || m === 'build'); if (only(mode)) mode = 'plan';      // version 1 has a plan and a cost only
+  const flat = !!PLANS[ver].flat, only = m => flat && (m === 'walk' || m === 'build'); if (only(mode)) mode = 'plan';      // versions 1 and 3 have a plan and a cost only
   document.querySelectorAll('nav button').forEach(b => { b.hidden = only(b.dataset.mode); });
   document.querySelectorAll('main>section').forEach(s => { s.hidden = s.id !== mode; }); press('nav button', b => b.dataset.mode === mode); press('.versions button', b => b.dataset.v === ver);
   if (mode === 'plan') plan(); else if (mode === 'cost') Cost.show($('bill')); else if (mode === 'walk') walk(true); else Pack.build($('pack'));
