@@ -21,6 +21,7 @@ const CSS = `
 .c-bar{padding:6px 0 10px}.c-bar p{display:flex;justify-content:space-between;gap:12px}.c-bar p>*{background:#f6ecda;position:relative;z-index:2}.c-bar p strong{font-weight:600}.c-bar p+div{margin-top:4px}
 .c-fill{display:flex;gap:2px;height:28px}.c-fill i{display:block;background:var(--v)}.c-fill i+i,.c-fill i:last-child{border-radius:4px 0 0 4px}.c-fill i+i{background:var(--w)}.c-fill i:first-child:not(:last-child){border-radius:0}
 .c-tab{display:grid;grid-template-columns:minmax(0,1.25fr) repeat(var(--c),minmax(0,1fr));margin-top:14px;align-items:stretch}.c-tab>*{padding:8px 0;border-top:1px solid #e2d2b3;line-height:1.35;height:100%}.c-tab>.c-k{color:#5c4b38;font-size:15px;padding-inline-end:10px}.c-tab>:not(.c-k){text-align:end;font-weight:600}.c-tab>.c-h{border:0;font-size:15px}@media(max-width:480px){.c-tab>:not(.c-k){font-size:14px}.c-tab>.c-h .c-dot{margin-inline-end:4px}}
+.c-tab small{display:block;font-size:13px;font-weight:400;color:#5c4b38}.c-pay>:not(.c-k):not(.c-h){font-size:19px}
 .c-pair{display:grid;grid-template-columns:112px 1fr 72px;gap:3px 10px;align-items:center;padding:8px 0;border-top:1px solid #e2d2b3;line-height:1.3}.c-pair b{grid-row:1/span var(--c);font-weight:500;font-size:15px}.c-pair i{display:block;height:12px;border-radius:4px 0 0 4px;background:var(--v)}.c-pair span{font-size:14px;text-align:end}
 /* one row of the list: name, low, likely, high. On a phone: name and likely on top, the rest small under them */
 .c-r{display:grid;grid-template-columns:1fr auto;gap:0 14px;padding:6px 0;border-top:1px solid #e2d2b3;line-height:1.4}
@@ -39,8 +40,11 @@ const CSS = `
 .c-hd{display:grid;gap:0 14px;position:sticky;top:-6px;color:#5c4b38;font-size:14px;margin-top:14px}.c-hd span{text-align:end}.c-hd span:first-child{grid-column:2}}
 @media(prefers-reduced-motion:reduce){.c-root *,.c-root ::before{transition:none!important}}`;
 let scope = 'build';
-// the loan: the whole likely price over 20 years, the first 500 thousand free of profit (the family confirmed this support on 30 Dec 2026). The rate on the rest is an assumption, not an offer
-const YEARS = 20, FREE = 500, RATE = 5.5;
+// the loan: the whole likely price over 20 years, the first 500 thousand free of profit (the family confirmed this support on 30 Dec 2026). The rate on the rest is the middle of two published bank examples (5.71 and 6.78), not an offer
+const YEARS = 20, FREE = 500, RATE = 6.25;
+// the family's own turnkey prices per built m2: quoted in Makkah, and what a finished 470 m2 villa in Riyadh cost. null = our own list of items. The full scope adds our furniture and kitchen
+const RATES = [[1200, 'سعر مكة'], [1700, 'مثل فيلا الرياض'], [null, 'تقديرنا بالبنود']];
+const price = (v, sc, m) => m ? Math.round(m * COSTS[v].q.built / 1000) + (sc === 'full' ? COSTS[v].full.total[1] - COSTS[v].build.total[1] : 0) : COSTS[v][sc].total[1];
 // what the bank costs for a price of p thousand: [monthly payment, everything]. Equal payments, profit on the remaining balance only
 function owed(p) { const n = YEARS * 12, r = RATE / 1200, f = Math.min(p, FREE) * 1000, a = p * 1000 - f, m = a * r / (1 - (1 + r) ** -n); return [Math.round((m + f / n) / 10) * 10, p * 1000 + Math.round((m * n - a) / 1000) * 1000]; }
 // whole parts that add up to `whole`: round down, then give what is left to the largest remainders
@@ -70,7 +74,10 @@ function show(el, ver) {
   const at = Math.max(1, all.indexOf(ver)), two = all.slice(at-1, at+1), dif = two.length > 1 ? differ(scope, ...two) : [], gap = dif.reduce((a, x) => a + x[1], 0);
   el.innerHTML = `<div class="c-root">
 <div class="c-seg" role="group" aria-label="ما الذي يشمله الرقم" style="--i:${build ? 0 : 1}">${[['build', 'البناء فقط'], ['full', 'مع الأثاث والمطبخ']].map(([k, n]) => `<button data-s="${k}" aria-pressed="${k === scope}">${n}</button>`).join('')}</div>
-<div class="c-page"><h2>${build ? 'التكلفة التقديرية للبناء' : 'التكلفة التقديرية مع الأثاث والمطبخ'}، ${nameOf(ver)}</h2><p class="c-big">${sar(t[1])} <small>ريال</small></p>
+<div class="c-page"><h2>القسط الشهري${build ? '' : ' مع الأثاث والمطبخ'}</h2><p class="c-soft">${ar(YEARS)} سنة، أول ${sar(FREE)} مدعوم، والباقي بنسبة ${ar(RATE)}٪</p>
+<div class="c-tab c-pay" style="--c:${all.length}"><span class="c-k c-h"></span>${all.map(v => `<span class="c-h ${tone(v)}"><i class="c-dot"></i>${nameOf(v)}</span>`).join('')}
+${RATES.map(([m, n], i) => `<span class="c-k">${n}<small>${m ? ar(m) + ' للمتر' : 'كل البنود'}</small></span>${all.map(v => { const p = price(v, scope, m); return `<span data-pay="${i}" data-v2="${v}"><span>${ar(owed(p)[0])}</span><small>من ${sar(p)}</small></span>`; }).join('')}`).join('')}</div>
+<h2>${build ? 'التكلفة التقديرية للبناء' : 'التكلفة التقديرية مع الأثاث والمطبخ'}، ${nameOf(ver)}</h2><p class="c-big">${sar(t[1])} <small>ريال</small></p>
 
 <h2>الملخص</h2>
 <div class="c-chart"><div class="c-cap" style="inset-inline-start:${CAP / wide * 100}%"><span>حد المليون</span></div>
