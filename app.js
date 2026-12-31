@@ -60,7 +60,7 @@ function open() {
   const flat = !!PLANS[ver].flat, only = m => flat && (m === 'walk' || m === 'build'); if (only(mode)) mode = 'plan';      // version 1 has a plan and a cost only
   document.querySelectorAll('nav button').forEach(b => { b.hidden = only(b.dataset.mode); });
   document.querySelectorAll('main>section').forEach(s => { s.hidden = s.id !== mode; }); press('nav button', b => b.dataset.mode === mode); press('.versions button', b => b.dataset.v === ver);
-  if (mode === 'plan') plan(); else if (mode === 'cost') Cost.show($('bill'), ver); else if (mode === 'walk') walk(true); else Pack.build($('pack'));
+  if (mode === 'plan') plan(); else if (mode === 'cost') Cost.show($('bill')); else if (mode === 'walk') walk(true); else Pack.build($('pack'));
   if (mode !== 'walk') walk(false); slide();
 }
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => go(b.dataset.mode, ver); });
