@@ -1,5 +1,5 @@
-// The page: a tab for the plan, a tab for the cost, and tabs for versions once there are two. Rooms and drawings: plans.js, prices: costs.js (both written by ./home build).
-// The address holds what is open: #plan or #cost, with /v3 behind it for any version but the first.
+// The page: tabs for the plan, the 3D house, the contractor's package, the stages and the cost, and tabs for versions once there are two. Rooms and drawings: plans.js, prices: costs.js, sheets: files.js (written by ./home build).
+// The address holds what is open: #plan, #walk, #build, #steps or #cost, with /v3 behind it for any version but the first.
 {
 const $ = id => document.getElementById(id), all = Object.keys(PLANS), FLOORS = ['الدور الأرضي', 'الدور الأول', 'السطح'];
 const ar = n => String(n).replace(/[0-9.]/g, c => c === '.' ? '٫' : '٠١٢٣٤٥٦٧٨٩'[c]);
@@ -48,11 +48,18 @@ function fit() {      // a label wider than its room shows the name only
   names.forEach(n => n.classList.remove('bare')); names.filter(n => n.box && n.offsetWidth > (n.box[2] - n.box[0] + .2) * metre).forEach(n => n.classList.add('bare'));
 }
 
+// the 3D house loads when it is first opened and rests while another tab is in front
+function walk(on) {
+  let f = $('walk').firstChild; if (on && !f) { f = el('iframe', { src: 'walk/?embed=1', title: 'مجسّم البيت', allow: 'fullscreen; gyroscope; accelerometer' }); $('walk').append(f); }
+  f?.contentWindow?.postMessage(on ? 'run' : 'rest', '*');
+}
+
 // ------------------------------------------------------------------- open what the address says
 function open() {
-  const [m, v] = location.hash.slice(1).split('/'); ver = all.includes(v) ? v : all[0]; mode = m === 'cost' ? 'cost' : 'plan';
-  $('plan').hidden = mode !== 'plan'; $('cost').hidden = mode !== 'cost'; press('nav button', b => b.dataset.mode === mode); press('.versions button', b => b.dataset.v === ver);
-  if (mode === 'cost') Cost.show($('bill'), ver); else plan(); slide();
+  const [m, v] = location.hash.slice(1).split('/'); ver = all.includes(v) ? v : all[0]; mode = $(m)?.tagName === 'SECTION' ? m : 'plan';
+  document.querySelectorAll('main>section').forEach(s => { s.hidden = s.id !== mode; }); press('nav button', b => b.dataset.mode === mode); press('.versions button', b => b.dataset.v === ver);
+  if (mode === 'plan') plan(); else if (mode === 'cost') Cost.show($('bill'), ver); else if (mode === 'walk') walk(true); else Pack[mode]($(mode === 'build' ? 'pack' : 'work'));
+  if (mode !== 'walk') walk(false); slide();
 }
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => go(b.dataset.mode, ver); });
 document.querySelectorAll('.versions').forEach(g => { g.hidden = all.length < 2; g.append(...all.map(v => { const b = el('button', { textContent: 'النسخة ' + ar(v.slice(1)), onclick: () => go(mode, v) }); b.dataset.v = v; return b; })); });

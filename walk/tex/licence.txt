@@ -1,0 +1,7 @@
+Textures: all CC0 1.0 (public domain), edited and reduced for this page.
+
+Poly Haven (polyhaven.com): walnut_veneer, oak_veneer_01, rough_linen, quatrefoil_jacquard_fabric, velour_velvet, curly_teddy_natural, white_stucco, concrete_pavers_02, clean_asphalt, concrete_pavement
+ambientCG (ambientcg.com): Travertine009, Marble012, Marble020, Marble021, Fabric045
+Plank is made from oak_veneer_01. Rugs and pictures are drawn by kit.js.
+
+three.js: MIT licence, see three/LICENSE
