@@ -54,7 +54,7 @@ function unpack(t, cuts) {
   for (const w of (t || '').split('_')) {
     const m = w.match(/^(less|rate|years|bank)([\d-]+)$/);
     if (w === 'full') s.full = 1; else if (w === 'turnkey') s.turn = 1; else if (w === 'better') s.better = 1; else if (w === 'engineer') s.watch = 1; else if (cuts[w] && !s.off.includes(w)) s.off.push(w);
-    else if (m?.[1] === 'less') s.less = round(num(m[2], 0, 200) / 10) * 10; else if (m?.[1] === 'rate') s.rate = num(m[2] / 100, 2, 10); else if (m?.[1] === 'years') s.years = num(m[2], 5, 30); else if (m?.[1] === 'bank') { const b = m[2].split('-'); if (b.length === BANK.length) s.bank = b.map(x => num(x, 0, 100)); }
+    else if (m?.[1] === 'less') s.less = round(num(m[2], 0, 200) / 10) * 10; else if (m?.[1] === 'rate') s.rate = num(m[2] / 100, 2, 10); else if (m?.[1] === 'years') s.years = num(m[2], 5, 30); else if (m?.[1] === 'bank') { const b = m[2].split('-'); if (b.length === BANK.length) { const x = b.map(x => num(x, 0, 100)); if (x.reduce((a, b) => a + b, 0) <= 100) s.bank = x; } }
   }
   return s;
 }
@@ -149,10 +149,10 @@ function show(el, ver) {
       const k = b.dataset.k, on = k === 'watch' ? !!S.watch : S.off.includes(k), d = k === 'watch' ? model(C, { ...S, watch: 1 }).total[1] - model(C, { ...S, watch: 0 }).total[1] : model(C, { ...S, off: [...new Set([...S.off, k])] }).total[1] - model(C, { ...S, off: S.off.filter(y => y !== k) }).total[1];
       b.hidden = !S.full && C.cuts[k]?.scope === 'full'; b.style.display = b.hidden ? 'none' : ''; b.setAttribute('aria-checked', String(on)); b.lastChild.textContent = C.cuts[k]?.kind === 'later' && d < 0 ? `يؤجّل ${sar(-d)}` : effect(d);
     });
-    X.m2.textContent = S.less ? `${ar(S.less)} م²` : 'لا'; X.less.textContent = `كل ١٠ م² ${effect(Math.round(diff({ less: S.less + 50 }) / 5))}، ويحتاج تعديل المخطط`; $$('[data-less]').forEach(b => { b.disabled = +b.dataset.less < 0 ? !S.less : S.less >= 200; });
+    X.m2.textContent = S.less ? `${ar(S.less)} م²` : 'لا'; X.less.textContent = `كل ١٠ م² في المتوسط ${effect(Math.round(diff({ less: S.less + 50 }) / 5))}، ويحتاج تعديل المخطط`; $$('[data-less]').forEach(b => { b.disabled = +b.dataset.less < 0 ? !S.less : S.less >= 200; });
     const R = reach(C, S); X.goal.innerHTML = R.less ? `بكل التأجيل والتوفير تصل إلى <strong>${sar(R.most)}</strong>${R.ok ? `، والمليون يحتاج معها تصغير البيت <strong>${ar(R.less)} م²</strong>` : '، ولا تصل إلى المليون'}` : `بكل التأجيل والتوفير تصل إلى <strong>${sar(R.most)}</strong>، تحت المليون`;
     // money over time
-    const flow = cash(M.stages, now, S.bank), worst = Math.max(...flow.map(f => f.own)), peak = flow.findIndex(f => f.own === worst), given = S.bank.slice(0, flow.length).reduce((a, b) => a + b, 0);
+    const flow = cash(M.stages, now, S.bank), worst = Math.max(...flow.map(f => f.own)), peak = flow.findIndex(f => f.own === worst), given = S.bank.reduce((a, b) => a + b, 0);
     X.gap.innerHTML = worst ? `أكبر مبلغ تحتاجونه من جيبكم <strong>${sar(worst)}</strong>` : 'دفعات البنك تسبق المصروف دائمًا';
     $$('[data-st]').forEach((n, i) => {
       const f = flow[i]; n.hidden = !f; if (!f) return; const bar = n.querySelectorAll('.c-bar i'), need = n.querySelector('.c-need'), ctl = n.querySelectorAll('[data-bank]');
@@ -175,7 +175,7 @@ function show(el, ver) {
   el.firstChild.onclick = e => {
     const b = e.target.closest('button'), d = b?.dataset; if (!b || b.disabled) return;
     if ('edit' in d) { const on = X.stages.classList.toggle('c-edit'); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'تم' : 'عدّلوا دفعات البنك'; return; }
-    if (d.s) set({ full: d.s === 'full' ? 1 : 0 }); else if (d.o) set({ [d.o]: +d.i }); else if (d.k === 'watch') set({ watch: S.watch ? 0 : 1 }); else if (d.k) set({ off: S.off.includes(d.k) ? S.off.filter(k => k !== d.k) : [...S.off, d.k] });
+    if (d.s) { const bank = [...S.bank]; if (d.s === 'build') { bank[6] += bank[7]; bank[7] = 0; } set({ full: d.s === 'full' ? 1 : 0, bank }); } else if (d.o) set({ [d.o]: +d.i }); else if (d.k === 'watch') set({ watch: S.watch ? 0 : 1 }); else if (d.k) set({ off: S.off.includes(d.k) ? S.off.filter(k => k !== d.k) : [...S.off, d.k] });
     else if (d.less) set({ less: Math.min(200, Math.max(0, S.less + +d.less)) }); else if (d.bank) { const i = +b.closest('[data-st]').dataset.st, bank = [...S.bank]; bank[i] = Math.min(100, Math.max(0, bank[i] + +d.bank)); set({ bank }); }
     else if (d.go === 'cap') { const R = reach(C, S); set({ turn: 0, better: 0, watch: 0, less: R.less, off: R.off }); } else if (d.go === 'reset') set({ ...fresh(), full: S.full });
   };

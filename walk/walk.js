@@ -13,7 +13,7 @@ async function start() {
   const fine = soft ? .5 : Math.min(devicePixelRatio || 1, 2); let sharp = false, still = 0, ratio = Math.min(fine, phone ? 2 : 1.25);      // a little softer while moving, full detail when still
    gl.setPixelRatio(ratio); gl.toneMapping = T.ACESFilmicToneMapping; gl.toneMappingExposure = 1; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false; setAnis(soft ? 1 : phone ? 4 : 8);
   const scene = new T.Scene(), root = new T.Group(), cam = new T.PerspectiveCamera(60, 1, .06, 400), groups = {}; root.rotation.x = -Math.PI / 2; scene.add(root); for (const k of ['site', 'g0', 'g1', 'c0', 'c1', 'f0', 'f1']) root.add(groups[k] = new T.Group());
-  const light = [0, 1, 2].map(i => fetch(new URL(`./light-${i}.bin`, import.meta.url)).then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then(b => new Uint8Array(b)));
+  const light = [0, 1, 2].map(i => fetch(new URL(`./light-${i}.bin`, import.meta.url)).then(r => { if (!r.ok) throw Error('light ' + r.status); return r; }).then(r => new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()).then(b => new Uint8Array(b)));
   await nextFrame(); buildHouse(); bar(30); await nextFrame(); buildFurniture(); bar(45); await nextFrame(); flush(groups); casters(); contact(); bar(55);
   for (const d of [...doors, ...gates]) groups[d.group].add(d.g);
 

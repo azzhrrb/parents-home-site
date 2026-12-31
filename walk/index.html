@@ -25,6 +25,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 #list h2{margin:12px 0 6px;font-size:15px;font-weight:600;color:#a8481f}#list div{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}#list div button{min-height:46px;padding:8px 12px;border-radius:12px;background:#fffaf0;font-weight:500;line-height:1.3;text-align:start}#list [aria-current=true]{background:#241c14;color:#fff}
 #stick{position:fixed;left:18px;bottom:calc(136px + env(safe-area-inset-bottom));width:112px;height:112px;border-radius:50%;background:rgba(27,23,19,.32);border:2px solid rgba(255,250,240,.5);touch-action:none}#stick i{position:absolute;left:32px;top:32px;width:44px;height:44px;border-radius:50%;background:#f3e7d2;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #tip{position:fixed;left:50%;top:84px;transform:translateX(-50%);max-width:calc(100% - 24px);padding:9px 16px;border-radius:12px;background:rgba(27,23,19,.78);color:#fff;text-align:center;font-weight:500;pointer-events:none;transition:opacity .5s}#tip.off{opacity:0}
+#fail{position:fixed;z-index:9;left:0;right:0;bottom:22%;display:grid;justify-items:center;gap:12px;font-weight:500;color:#261c17}#fail[hidden]{display:none}#fail p{margin:0}#fail button{font:inherit;color:#f6ecd9;background:#a8481f;border:0;border-radius:12px;padding:12px 22px;min-height:44px;cursor:pointer}
 #wait,#none{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#e9dcc3;text-align:center;padding:24px;transition:opacity .45s;font-weight:500}#wait.off{opacity:0;pointer-events:none}#wait b{width:180px;height:4px;border-radius:2px;background:#d3c19d;overflow:hidden}#wait b i{display:block;height:100%;width:var(--p,8%);background:#a8481f;transition:width .3s}
 #none img{width:min(560px,100%);border-radius:14px}#none p{margin:0;max-width:34ch}
 @media(max-width:560px){.seg button{padding:0 11px;font-size:15px}}
@@ -43,6 +44,18 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 <div id="list" role="dialog" aria-label="الغرف" hidden></div>
 <div id="wait"><span>نجهّز المجسّم</span><b><i></i></b></div>
 <div id="none" hidden><img src="still-front.jpg" alt="واجهة البيت"><p>هذا الجهاز لا يعرض المجسّم. جرّب متصفحا أحدث أو جهازا آخر.</p></div>
+<div id="fail" hidden><p>لم يكتمل تحميل المجسّم.</p><button>أعد التحميل</button></div>
+<script>
+// a file did not arrive: try once more alone, then say so. On a slow line the button only joins the waiting bar
+(() => {
+  const K = 'walk-retry', ok = () => window.WALK && WALK.ready, box = document.getElementById('fail'), store = v => { try { return v === undefined ? sessionStorage.getItem(K) : sessionStorage.setItem(K, v); } catch { return '1'; } };
+  const show = () => { if (!ok()) box.hidden = false; }; let done = 0;
+  const bad = () => { if (ok() || done++) return; if (store()) show(); else { store('1'); setTimeout(() => ok() || location.reload(), 2500); } };
+  addEventListener('error', bad, true); addEventListener('unhandledrejection', bad); setTimeout(show, 30000);
+  const t = setInterval(() => { if (ok()) { clearInterval(t); box.hidden = true; try { sessionStorage.removeItem(K); } catch { } } }, 1000);
+  box.querySelector('button').onclick = () => location.reload();
+})();
+</script>
 <script type="module" src="walk.js"></script>
 </body>
 </html>
