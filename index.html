@@ -53,7 +53,7 @@ nav.seg{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:
 .qty{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:0 24px}.qty p{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #e2d2b3}.qty b{font-weight:600;white-space:nowrap}
 #zoom{position:fixed;inset:0;z-index:20;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:#1b1713;color:#fff}#zoom .pan{position:absolute;inset:64px 0 0;overflow:auto}#zoom .pan img{display:block;margin:0 auto;width:min(100%,900px);background:#fff;cursor:zoom-in}#zoom.big .pan img{width:max(1600px,150vw);max-width:none;cursor:zoom-out}#zoom header{height:64px;display:flex;align-items:center;gap:8px;padding:0 12px}#zoom header p{margin:0;flex:1;text-align:center;font-weight:500;line-height:1.3}#zoom header button{width:44px;height:44px;border-radius:10px;background:#3a332b;font-size:22px}
 /* cost: one table */
-.cost{width:100%;max-width:820px;margin:0 auto;padding:6px 14px 10px;background:#f6ecda;border-radius:16px;border-spacing:0;font-size:16px;line-height:1.35}.cost :is(th,td){padding:11px 6px;border-top:1px solid #e2d2b3;text-align:end;font-weight:400}.cost :is(th[scope=row],.part th,thead td){text-align:start}.cost td{white-space:nowrap}
+.cost{width:100%;max-width:940px;margin:0 auto;padding:6px 14px 10px;background:#f6ecda;border-radius:16px;border-spacing:0;font-size:16px;line-height:1.35}.cost :is(th,td){padding:11px 6px;border-top:1px solid #e2d2b3;text-align:end;font-weight:400}.cost :is(th[scope=row],.part th,thead td){text-align:start}.cost td{white-space:nowrap}
 .cost thead :is(th,td){border:0;white-space:nowrap;padding-block:6px}.cost thead th{font-weight:600}.cost thead [scope=colgroup]{text-align:center}.cost [data-c=riyadh]{color:#6b5842}.cost .part th{border-top:2px solid #241c14;padding-top:14px;font-weight:600}.cost :is([data-k=total],[data-k=month]) :is(th,td){font-weight:600;background:#ecdcbd}
 /* phones: each row's name on its own line, its numbers under it, still one table */
 @media(max-width:600px){.cost{display:block;padding:4px 6px 8px;font-size:clamp(11px,3.15vw,14px)}.cost :is(thead,tbody){display:block}.cost tr{display:grid;grid-template-columns:repeat(var(--n),1fr);border-top:1px solid #e2d2b3;padding:7px 0}.cost thead tr{border:0;padding:0}.cost :is(th,td){padding:2px;border:0!important;text-align:center!important}.cost :is(th[scope=row],.part th){grid-column:1/-1;text-align:start!important;font-size:14px;padding:0 4px 2px!important}.cost thead [scope=colgroup]{grid-column:span calc(var(--n)/2);font-size:14px}.cost thead td{display:none}.cost .part{border-top:2px solid #241c14}.cost :is([data-k=total],[data-k=month]){background:#ecdcbd}}
@@ -78,8 +78,8 @@ nav.seg{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:
   </section>
 </main>
 <script src="plans.js?v=32287471"></script>
-<script src="costs.js?v=c2f3e0e2"></script>
-<script src="cost.js?v=a94bb546"></script>
+<script src="costs.js?v=2b16007c"></script>
+<script src="cost.js?v=560707cd"></script>
 <script src="files.js?v=a71af7f8"></script>
 <script src="work.js?v=28fdedcd"></script>
 <script src="pack.js?v=10f43b7f"></script>
