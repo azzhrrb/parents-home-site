@@ -16,7 +16,7 @@ const CSS = `
 .c-big{font-size:clamp(38px,11vw,56px);font-weight:600;line-height:1.15;margin-top:4px}.c-big small{font-size:18px;font-weight:500}
 .c-soft{color:#5c4b38;font-size:15px}
 /* the summary: version 1 is always rust, version 2 teal, version 3 ochre; the paler end of a bar is furniture and kitchen */
-.c-v0{--v:#a8481f;--w:#d9a07f}.c-v1{--v:#2f5d62;--w:#94b0ae}.c-v2{--v:#b07d12;--w:#dfc488}.c-dot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--v);margin-inline-end:7px;vertical-align:-1px}
+.c-v0{--v:#a8481f;--w:#d9a07f}.c-v1{--v:#2f5d62;--w:#94b0ae}.c-v2{--v:#b07d12;--w:#dfc488}.c-v3{--v:#6b4a86;--w:#b9a6c9}.c-dot{display:inline-block;width:12px;height:12px;border-radius:3px;background:var(--v);margin-inline-end:7px;vertical-align:-1px}
 .c-chart{position:relative;margin-top:14px;padding-top:26px}.c-cap{position:absolute;top:0;bottom:0;width:0;border-inline-start:2px solid #241c14;z-index:1}.c-cap span{position:absolute;top:-3px;inset-inline-end:7px;white-space:nowrap;font-size:14px;font-weight:500}
 .c-bar{padding:6px 0 10px}.c-bar p{display:flex;justify-content:space-between;gap:12px}.c-bar p>*{background:#f6ecda;position:relative;z-index:2}.c-bar p strong{font-weight:600}.c-bar p+div{margin-top:4px}
 .c-fill{display:flex;gap:2px;height:28px}.c-fill i{display:block;background:var(--v)}.c-fill i+i,.c-fill i:last-child{border-radius:4px 0 0 4px}.c-fill i+i{background:var(--w)}.c-fill i:first-child:not(:last-child){border-radius:0}
