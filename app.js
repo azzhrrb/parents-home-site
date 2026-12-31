@@ -1,5 +1,5 @@
-// The page: tabs for the plan, the 3D house, the contractor's package, the stages and the cost, and tabs for versions once there are two. Rooms and drawings: plans.js, prices: costs.js, sheets: files.js (written by ./home build).
-// The address holds what is open: #plan, #walk, #build, #steps or #cost, with /v3 behind it for any version but the first.
+// The page: tabs for the plan, the 3D house, the contractor's package and the cost, and tabs for versions once there are two. Rooms and drawings: plans.js, prices: costs.js, sheets: files.js (written by ./home build).
+// The address holds what is open: #plan, #walk, #build or #cost, with /v3 behind it for any version but the first.
 {
 const $ = id => document.getElementById(id), all = Object.keys(PLANS), FLOORS = ['الدور الأرضي', 'الدور الأول', 'السطح'];
 const ar = n => String(n).replace(/[0-9.]/g, c => c === '.' ? '٫' : '٠١٢٣٤٥٦٧٨٩'[c]);
@@ -58,7 +58,7 @@ function walk(on) {
 function open() {
   const [m, v] = location.hash.slice(1).split('/'); ver = all.includes(v) ? v : all[0]; mode = $(m)?.tagName === 'SECTION' ? m : 'plan';
   document.querySelectorAll('main>section').forEach(s => { s.hidden = s.id !== mode; }); press('nav button', b => b.dataset.mode === mode); press('.versions button', b => b.dataset.v === ver);
-  if (mode === 'plan') plan(); else if (mode === 'cost') Cost.show($('bill'), ver); else if (mode === 'walk') walk(true); else Pack[mode]($(mode === 'build' ? 'pack' : 'work'));
+  if (mode === 'plan') plan(); else if (mode === 'cost') Cost.show($('bill'), ver); else if (mode === 'walk') walk(true); else Pack.build($('pack'));
   if (mode !== 'walk') walk(false); slide();
 }
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => go(b.dataset.mode, ver); });

@@ -1,4 +1,4 @@
-// The contractor's package and the stages. Sheets and documents: files.js (written by ./home build), stages and quantities: work.js (written by tools/boq.py).
+// The contractor's package. Sheets and documents: files.js (written by ./home pack), quantities: work.js (written by tools/boq.py).
 window.Pack = (() => {
 const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace('.', '٫');
 const WARN = '<p class="warn">للمراجعة والتسعير فقط. لا يبدأ التنفيذ قبل اعتماد مكتب هندسي مرخّص، وفحص التربة، ورخصة البناء.</p>';
@@ -30,16 +30,5 @@ function zoom(n) {
   set(n); d.showModal();
 }
 
-// stages: ticks stay in this browser only
-const KEY = 'home-steps', read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
-const steps = once(el => {
-  const on = read(), list = (t, a, f) => a?.length ? `<h3>${t}</h3><ul>${a.map(f || (x => `<li>${x}</li>`)).join('')}</ul>` : '';
-  el.innerHTML = `<h1>مراحل التنفيذ</h1>${WARN}
-<h2>قبل أن نبدأ</h2><div class="step"><div style="padding-inline-start:0"><ul>${WORK.before.map((x, i) => `<li><label><input type="checkbox" data-k="b${i}">${x}</label></li>`).join('')}</ul></div></div>
-<h2>خطوة بخطوة</h2>${WORK.stages.map((s, i) => `<details class="step" data-i="${i}"><summary><i>${ar(i + 1)}</i><b>${s.name}</b><small></small></summary><div><p class="soft">${s.time ? 'المدة التقريبية: ' + s.time : ''}${s.pay ? '، الدفعة: ' + s.pay : ''}</p>
-${list('يجهز قبلها', s.ready)}${list('العمل', s.do)}${s.stop ? `<p class="warn"><b>نقطة توقف:</b> ممنوع ${s.stop} قبل توقيع المهندس</p>` : ''}${list('يفحص المهندس ويوقّع', s.check, (x, j) => `<li><label><input type="checkbox" data-k="${i}-${j}">${x}</label></li>`)}${list('صور تُحفظ', s.photos)}${list('أخطاء شائعة', s.mistakes)}</div></details>`).join('')}`;
-  const count = () => el.querySelectorAll('.step[data-i]').forEach(d => { const c = [...d.querySelectorAll('input')], n = c.filter(x => x.checked).length; d.classList.toggle('done', c.length > 0 && n === c.length); d.querySelector('summary small').textContent = c.length ? `${ar(n)} من ${ar(c.length)}` : ''; });
-  el.querySelectorAll('input').forEach(c => { c.checked = !!on[c.dataset.k]; c.onchange = () => { const s = read(); s[c.dataset.k] = c.checked; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch {} count(); }; }); count();
-});
-return { build, steps };
+return { build };
 })();
