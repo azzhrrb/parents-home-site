@@ -24,6 +24,7 @@ section{position:absolute;inset:0;overflow:auto;padding:calc(76px + env(safe-are
 .seg button{height:44px;padding:0 16px;border-radius:10px;white-space:nowrap;font-weight:500;transition:color .15s;touch-action:manipulation;-webkit-user-select:none;user-select:none}.seg [aria-pressed=true]{color:#241c14}
 nav.seg{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);backdrop-filter:blur(14px)}
 .bar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;margin-bottom:16px}.bar:not(:has(>:not([hidden]))){display:none}
+.versions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}.seg[hidden]{display:none}
 /* plan */
 #sheet{position:relative;max-width:640px;margin:auto;container-type:inline-size}
 #sheet img{display:block;width:100%;height:auto;aspect-ratio:17.6/30.6;border-radius:6px}
@@ -36,12 +37,12 @@ nav.seg{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:
 @container(max-width:560px){#sheet .room{padding:.2em .5em}#sheet .bare{padding:.15em .3em}}
 #sheet .dim{background:#241c14;color:#fff;border-radius:6px;padding:.15em .6em;font-size:clamp(11px,2.2cqw,14px);font-weight:500;direction:ltr}
 #sheet .mark{white-space:pre;line-height:1.15;font-size:clamp(10px,1.9cqw,12.5px);color:#4c3d2c}#sheet .gate{font-weight:600;color:#8a2a18}
-#facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:16px auto 0}#facts dt{font-size:14px;color:#4c3d2c}#facts dd{margin:0;font-weight:600;font-size:18px}
+#facts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:640px;margin:16px auto 0}#facts dt{font-size:14px;color:#4c3d2c}#facts dd{margin:0;font-weight:600;font-size:18px}#facts .sar{padding:10px 12px;border-radius:12px;background:#f6ecda}#facts div:not(.sar)+.sar{grid-column:1/-1}
 @media(max-width:480px){#facts{grid-template-columns:1fr 1fr}}
 /* wide screens: the buttons and areas stay beside the plan while it scrolls */
 .side{display:contents}
 @media(max-width:899px){#plan{display:flex;flex-direction:column}#plan>.side>*,#sheet{width:100%;flex:none}#sheet{order:1}#facts{order:2}}
-@media(min-width:900px){#plan{display:grid;grid-template-columns:300px minmax(0,640px);justify-content:center;gap:0 28px;align-items:start}.side{display:block;position:sticky;top:0}.side .bar{justify-content:flex-start}#facts{grid-template-columns:1fr 1fr;gap:12px}#sheet{width:100%;margin:0}}
+@media(min-width:900px){#plan{display:grid;grid-template-columns:300px minmax(0,640px);justify-content:center;gap:0 28px;align-items:start}.side{display:block;position:sticky;top:0}.side :is(.bar,.versions){justify-content:flex-start}#facts{grid-template-columns:1fr 1fr;gap:12px}#sheet{width:100%;margin:0}}
 @media(max-width:560px){.seg button{padding:0 12px}nav.seg{width:min(100% - 16px,430px)}nav.seg button{flex:1;padding:0 4px;font-size:15px}}
 /* 3D: fills the screen under the tabs */
 #walk{padding:0;overflow:hidden}#walk iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#cdbd9f}
@@ -54,9 +55,9 @@ nav.seg{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:
 #zoom{position:fixed;inset:0;z-index:20;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:#1b1713;color:#fff}#zoom .pan{position:absolute;inset:64px 0 0;overflow:auto}#zoom .pan img{display:block;margin:0 auto;width:min(100%,900px);background:#fff;cursor:zoom-in}#zoom.big .pan img{width:max(1600px,150vw);max-width:none;cursor:zoom-out}#zoom header{height:64px;display:flex;align-items:center;gap:8px;padding:0 12px}#zoom header p{margin:0;flex:1;text-align:center;font-weight:500;line-height:1.3}#zoom header button{width:44px;height:44px;border-radius:10px;background:#3a332b;font-size:22px}
 /* cost: one table */
 .cost{width:100%;max-width:940px;margin:0 auto;padding:6px 14px 10px;background:#f6ecda;border-radius:16px;border-spacing:0;font-size:16px;line-height:1.35}.cost :is(th,td){padding:11px 6px;border-top:1px solid #e2d2b3;text-align:end;font-weight:400}.cost :is(th[scope=row],.part th,thead td){text-align:start}.cost td{white-space:nowrap}
-.cost thead :is(th,td){border:0;white-space:nowrap;padding-block:6px}.cost thead th{font-weight:600}.cost thead [scope=colgroup]{text-align:center}.cost [data-c=riyadh]{color:#6b5842}.cost .part th{border-top:2px solid #241c14;padding-top:14px;font-weight:600}.cost :is([data-k=total],[data-k=month]) :is(th,td){font-weight:600;background:#ecdcbd}
+.cost thead :is(th,td){border:0;white-space:nowrap;padding-block:6px}.cost thead th{font-weight:600;white-space:normal;vertical-align:bottom;min-width:64px}.cost [data-c=riyadh]{color:#6b5842}.cost .part th{border-top:2px solid #241c14;padding-top:14px;font-weight:600}.cost :is([data-k=total],[data-k=month]) :is(th,td){font-weight:600;background:#ecdcbd}
 /* phones: each row's name on its own line, its numbers under it, still one table */
-@media(max-width:600px){.cost{display:block;padding:4px 6px 8px;font-size:clamp(11px,3.15vw,14px)}.cost :is(thead,tbody){display:block}.cost tr{display:grid;grid-template-columns:repeat(var(--n),1fr);border-top:1px solid #e2d2b3;padding:7px 0}.cost thead tr{border:0;padding:0}.cost :is(th,td){padding:2px;border:0!important;text-align:center!important}.cost :is(th[scope=row],.part th){grid-column:1/-1;text-align:start!important;font-size:14px;padding:0 4px 2px!important}.cost thead [scope=colgroup]{grid-column:span calc(var(--n)/2);font-size:14px}.cost thead td{display:none}.cost .part{border-top:2px solid #241c14}.cost :is([data-k=total],[data-k=month]){background:#ecdcbd}}
+@media(max-width:600px){.cost{display:block;padding:4px 6px 8px;font-size:clamp(11px,3.15vw,14px)}.cost :is(thead,tbody){display:block}.cost tr{display:grid;grid-template-columns:repeat(var(--n),1fr);border-top:1px solid #e2d2b3;padding:7px 0}.cost thead tr{border:0;padding:0;align-items:end}.cost thead th{min-width:0;line-height:1.25}.cost :is(th,td){padding:2px;border:0!important;text-align:center!important}.cost :is(th[scope=row],.part th){grid-column:1/-1;text-align:start!important;font-size:14px;padding:0 4px 2px!important}.cost thead td{display:none}.cost .part{border-top:2px solid #241c14}.cost :is([data-k=total],[data-k=month]){background:#ecdcbd}}
 @media(min-width:760px){.page{padding:28px 32px 36px}.sheets{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -66,7 +67,7 @@ nav.seg{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:
 <main>
   <section id="plan">
     <div class="side">
-      <div class="bar"><div class="seg versions" role="group" aria-label="نسخة التصميم"></div><div id="floors" class="seg" role="group" aria-label="الدور"></div></div>
+      <div class="bar"><div class="versions" role="group" aria-label="نسخة التصميم"></div><div id="floors" class="seg" role="group" aria-label="الدور"></div></div>
       <dl id="facts"></dl>
     </div>
     <div id="sheet"></div>
@@ -77,11 +78,11 @@ nav.seg{position:fixed;z-index:9;top:calc(12px + env(safe-area-inset-top));left:
     <div id="bill"></div>
   </section>
 </main>
-<script src="plans.js?v=158ab85d"></script>
-<script src="costs.js?v=5604bfcb"></script>
-<script src="cost.js?v=560707cd"></script>
-<script src="files.js?v=bf97de41"></script>
+<script src="plans.js?v=6b53c3d0"></script>
+<script src="costs.js?v=0adc9b19"></script>
+<script src="cost.js?v=dcec8daa"></script>
+<script src="files.js?v=cbdac7fe"></script>
 <script src="pack.js?v=5f0fd16a"></script>
-<script src="app.js?v=41838290"></script>
+<script src="app.js?v=adcf139e"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // The page: tabs for the plan, the 3D house, the contractor's package and the cost, and tabs for versions once there are two. Rooms and drawings: plans.js, prices: costs.js, sheets: files.js (written by ./home build).
-// The address holds what is open: #plan, #walk, #build or #cost, with /v3 behind it for any version but the first.
+// The address holds what is open: #plan, #walk, #build or #cost, with /v3 behind it for any version but the main one.
 {
 const $ = id => document.getElementById(id), all = Object.keys(PLANS), FLOORS = ['الدور الأرضي', 'الدور الأول', 'السطح'];
 const ar = n => String(n).replace(/[0-9.]/g, c => c === '.' ? '٫' : '٠١٢٣٤٥٦٧٨٩'[c]);
@@ -27,7 +27,7 @@ const at = (n, x, y, turn = 0) => { n.style.left = (x + .3) / 17.6 * 100 + '%'; 
 function plan() {
   const P = PLANS[ver], f = floor = Math.min(floor, P.img.length - 1), mine = ++turn, img = drawing(ver, f);
   $('floors').replaceChildren(...P.img.map((_, i) => el('button', { textContent: FLOORS[i], onclick: () => { floor = i; plan(); } }))); press('#floors button', b => b.textContent === FLOORS[f]);
-  $('facts').replaceChildren(...P.facts.map(([name, area]) => el('div', {}, el('dt', { textContent: name }), el('dd', { textContent: ar(area) + ' م²' })))); slide();
+  $('facts').replaceChildren(...P.facts.map(([name, area]) => el('div', {}, el('dt', { textContent: name }), el('dd', { textContent: ar(area) + ' م²' }))), ...Cost.facts(ver).map(([name, sar]) => el('div', { className: 'sar' }, el('dt', { textContent: name }), el('dd', { textContent: sar + ' ريال' })))); slide();
   // the old drawing stays until the new one can be shown whole
   const show = () => {
     if (mine !== turn) return;
@@ -59,12 +59,19 @@ function open() {
   const [m, v] = location.hash.slice(1).split('/'); ver = all.includes(v) ? v : all[0]; mode = $(m)?.tagName === 'SECTION' ? m : 'plan';
   const only = m => PLANS[ver].hide.includes(m); if (only(mode)) mode = 'plan';      // some versions have a plan and a cost only
   document.querySelectorAll('nav button').forEach(b => { b.hidden = only(b.dataset.mode); });
-  document.querySelectorAll('main>section').forEach(s => { s.hidden = s.id !== mode; }); press('nav button', b => b.dataset.mode === mode); press('.versions button', b => b.dataset.v === ver);
+  document.querySelectorAll('main>section').forEach(s => { s.hidden = s.id !== mode; }); press('nav button', b => b.dataset.mode === mode); press('.versions [data-v]', b => b.dataset.v === ver); last[PLANS[ver].tab] = ver; press('.versions [data-g]', b => b.dataset.g === PLANS[ver].tab);
+  document.querySelectorAll('.subs').forEach(g => { g.hidden = g.dataset.g !== PLANS[ver].tab; });
   if (mode === 'plan') plan(); else if (mode === 'cost') Cost.show($('bill')); else if (mode === 'walk') walk(true); else Pack.build($('pack'), ver);
   if (mode !== 'walk') walk(false); slide();
 }
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => go(b.dataset.mode, ver); });
-document.querySelectorAll('.versions').forEach(g => { g.hidden = all.length < 2; g.append(...[...all].sort().map(v => { const b = el('button', { textContent: PLANS[v].name || 'النسخة ' + ar(v.slice(1)), onclick: () => go(mode, v) }); b.dataset.v = v; return b; })); });
+// a tab for each name; versions that share a name get a second row of buttons
+const last = {}, groups = [...new Set(all.map(v => PLANS[v].tab))], of = g => all.filter(v => PLANS[v].tab === g);
+document.querySelectorAll('.versions').forEach(box => {
+  const button = (text, key, val, onclick) => { const b = el('button', { textContent: text, onclick }); b.dataset[key] = val; return b; };
+  box.append(el('div', { className: 'seg' }, ...groups.map(g => of(g).length > 1 ? button(g, 'g', g, () => go(mode, last[g] || of(g)[0])) : button(g, 'v', of(g)[0], () => go(mode, of(g)[0])))),
+    ...groups.filter(g => of(g).length > 1).map(g => { const s = el('div', { className: 'seg subs', hidden: true }, ...of(g).map(v => button(PLANS[v].sub, 'v', v, () => go(mode, v)))); s.dataset.g = g; return s; }));
+});
 new ResizeObserver(fit).observe($('sheet')); addEventListener('resize', slide); document.fonts?.ready.then(() => { slide(); fit(); });
 addEventListener('hashchange', open); open();
 addEventListener('load', () => { for (const v of all) PLANS[v].img.forEach((_, f) => drawing(v, f)); });      // the other floors, ready before they are asked for
