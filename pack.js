@@ -1,17 +1,17 @@
-// The contractor's package. Sheets and documents: files.js (written by ./home pack), quantities: work.js (written by tools/boq.py).
+// The contractor's package of each version: sheets, documents and main quantities in files.js (written by ./home pack).
 window.Pack = (() => {
 const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]).replace('.', '٫');
 const WARN = '<p class="warn">للمراجعة والتسعير فقط. لا يبدأ التنفيذ قبل اعتماد مكتب هندسي مرخّص، وفحص التربة، ورخصة البناء.</p>';
-const ALL = FILES.sets.flatMap(s => s.sheets); let at = 0;
-const once = f => el => { if (!el.firstChild) f(el); };
+let ALL = [], at = 0, dir = 'files/', shown;
 
-const build = once(el => {
+const build = (el, v) => {
+  if (shown === v) return; shown = v; const P = FILES[v]; ALL = P.sets.flatMap(s => s.sheets); dir = v === 'v2' ? 'files/' : `files/${v}/`; at = 0;
   el.innerHTML = `<h1>ملف المقاول</h1>${WARN}
-<div class="docs">${FILES.docs.map(d => `<a href="files/${d.file}" ${d.file.endsWith('.pdf') ? 'target="_blank" rel="noopener"' : 'download'}><span>${d.name}<small>${d.note}</small></span><span>${d.kind}</span></a>`).join('')}</div>
-${FILES.sets.map(s => `<h2>${s.name}</h2><div class="sheets">${s.sheets.map(x => `<button data-n="${ALL.indexOf(x)}"><img loading="lazy" src="files/img/${x.jpg}" alt=""><b>${x.no}</b> ${x.title}</button>`).join('')}</div>`).join('')}
-<h2>أهم الكميات</h2><div class="qty">${WORK.main.map(q => `<p><span>${q[0]}</span><b>${ar(q[1])} ${q[2]}</b></p>`).join('')}</div>`;
-  el.addEventListener('click', e => { const b = e.target.closest('[data-n]'); if (b) zoom(+b.dataset.n); });
-});
+<div class="docs">${P.docs.map(d => `<a href="${dir}${d.file}" ${d.file.endsWith('.pdf') ? 'target="_blank" rel="noopener"' : 'download'}><span>${d.name}<small>${d.note}</small></span><span>${d.kind}</span></a>`).join('')}</div>
+${P.sets.map(s => `<h2>${s.name}</h2><div class="sheets">${s.sheets.map(x => `<button data-n="${ALL.indexOf(x)}"><img loading="lazy" src="${dir}img/${x.jpg}" alt=""><b>${x.no}</b> ${x.title}</button>`).join('')}</div>`).join('')}
+<h2>أهم الكميات</h2><div class="qty">${P.main.map(q => `<p><span>${q[0]}</span><b>${ar(q[1])} ${q[2]}</b></p>`).join('')}</div>`;
+  el.onclick = e => { const b = e.target.closest('[data-n]'); if (b) zoom(+b.dataset.n); };
+};
 
 // one sheet, full screen: tap to enlarge, drag to move, arrows for the next
 function zoom(n) {
@@ -26,7 +26,7 @@ function zoom(n) {
     };
     d.onkeydown = e => { if (e.key === 'ArrowLeft') set(at + 1); if (e.key === 'ArrowRight') set(at - 1); };
   }
-  const set = i => { at = (i + ALL.length) % ALL.length; const s = ALL[at]; d.classList.remove('big'); d.querySelector('p').textContent = `${s.no} ${s.title}`; d.querySelector('img').src = 'files/img/' + s.jpg; d.querySelector('.pan').scrollTo(0, 0); };
+  const set = i => { at = (i + ALL.length) % ALL.length; const s = ALL[at]; d.classList.remove('big'); d.querySelector('p').textContent = `${s.no} ${s.title}`; d.querySelector('img').src = dir + 'img/' + s.jpg; d.querySelector('.pan').scrollTo(0, 0); };
   set(n); d.showModal();
 }
 

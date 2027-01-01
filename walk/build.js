@@ -3,7 +3,7 @@ import { T, H, rng, lin, ROOM, Part, place, poly, wall, flat, block, separate, r
 const { z: Z, look: L } = H, [F0, F1, F2] = Z.F, C = Z.C, TK = .2, V = lin;
 export const R = Object.fromEntries(H.rooms.map(r => [r.k, r]));
 const WOOD = '#957250', DARK = L.FRAME.color, STONE = '#c2b4a0', CAP = V(L.FENCE.cap), IVORY = V(L.WALL.color), GREY = V(L.PLINTH.color), WHITE = V('#f6f1e7');
-export const TINT = { majlis: '#dccbb2', wmajlis: '#e6d6c8', dining: '#e4d6bf', living: '#e9ddca', table: '#e9ddca', kitchen: '#ece3d3', stairfoot: '#e9ddca', foyer: '#e9ddca', stair0: '#e9ddca', stair1: '#e9ddca', stair2: '#e9ddca', son: '#cfd3cb', girl1: '#e8d0c6', girl2: '#d9dccb', girl3: '#e0d5dc', uparents: '#ddd0bd', sitting: '#e2d8c4', maid: '#e8dfd0', driver: '#e3ddd0', mstore: '#ebe5da', laundry: '#e6e4dc' };
+export const TINT = { majlis: '#dccbb2', wmajlis: '#e6d6c8', dining: '#e4d6bf', living: '#e9ddca', table: '#e9ddca', kitchen: '#ece3d3', stairfoot: '#e9ddca', foyer: '#e9ddca', stair0: '#e9ddca', corelobby: '#dccbb2', stair1: '#e9ddca', stair2: '#e9ddca', son: '#cfd3cb', girl1: '#e8d0c6', girl2: '#d9dccb', girl3: '#e0d5dc', uparents: '#ddd0bd', sitting: '#e2d8c4', maid: '#e8dfd0', driver: '#e3ddd0', mstore: '#ebe5da', laundry: '#e6e4dc' };
 const TILE = { mwash: '#d8c4a6', mwc: '#d8c4a6', fwash: '#e0cfbf', fwc: '#e0cfbf', upbath: '#d6c6b0', sonbath: '#b9c4c2', g1bath: '#e2cbc2', g2bath: '#c9d0be', g3bath: '#d6ccd6', maidbath: '#dcd8cf', driverbath: '#d6d3cb' };
 const tint = k => V(TINT[k] || TILE[k] || '#e9ddca'), wallMat = k => R[k]?.wet ? 'wet' : 'paint';
 const FLOOR = { majlis: 'beige', wmajlis: 'beige', uparents: 'plank', son: 'plank', girl1: 'plank', girl2: 'plank', girl3: 'plank', sitting: 'plank', gallery: 'plank' };
@@ -45,6 +45,9 @@ function outside() {
     const p = L.PLINTH.top; if (z1 > p) wall(g, 'stucco', null, ax, pos, n, a, b, Math.max(z0, p > z0 && z0 < p ? p : z0), z1, IVORY);
     if (z0 < p) { const q = pos + n * .02, t = Math.min(z1, p); wall(g, 'walk', null, ax, q, n, a - (0), b, z0, t, GREY); ax === 'h' ? flat(g, 'walk', null, a, Math.min(pos, q), b, Math.max(pos, q), t, 1, GREY) : flat(g, 'walk', null, Math.min(pos, q), a, Math.max(pos, q), b, t, 1, GREY); }
   }
+  for (const z of L.GROOVES || []) for (const [g, ax, pos, n, a, b, z0, z1] of H.outer) if (z > z0 && z + .025 < z1) wall(g, 'dark', null, ax, pos + n * .003, n, a, b, z, z + .025, V('#8d8474'));
+  if (H.roofscreen) { const [x0, y0, x1, y1, ga, gb] = H.roofscreen, dk = V(DARK); for (const [a, b] of [[y0, ga], [gb, y1], [ga + .02, gb - .02]]) { const n = Math.max(1, Math.round((b - a) / 1.6)); for (let i = 0; i <= n; i++) { const y = a + (b - a - .05) * i / n; block('c1', 'metal', null, x0 + .02, y, F2, x0 + .07, y + .05, F2 + 1.8, dk); } for (let z = .12; z < 1.76; z += .125) block('c1', 'metal', null, x0 + .035, a, F2 + z, x0 + .055, b, F2 + z + .105, dk.map(v => v * 1.35)); } }
+  if (H.lines?.length) { const X0 = H.lines[0][0], X1 = H.lines[0][2], ys = H.lines.map(q => q[1]), a = Math.min(...ys), b = Math.max(...ys); for (const x of [X0, X1]) { for (const y of [a, b]) block('c1', 'metal', null, x - .025, y - .025, F2, x + .025, y + .025, F2 + 1.75, V('#b7b2a8')); block('c1', 'metal', null, x - .02, a, F2 + 1.7, x + .02, b, F2 + 1.74, V('#b7b2a8')); } for (const y of ys) block('c1', 'metal', null, X0, y - .004, F2 + 1.72, X1, y + .004, F2 + 1.728, V('#d9d5cc')); }
   for (const [t, g, x0, y0, x1, y1, z] of H.bands) t === 'cap' ? block(g, 'matt', null, x0 - .02, y0 - .02, z, x1 + .02, y1 + .02, z + .05, CAP) : flat(g, 'dark', null, x0, y0, x1, y1, z + .001, 1, V('#4a3a2c'));
   for (const [g, x0, y0, x1, y1, z] of H.flat) flat(g, 'walk', null, x0, y0, x1, y1, z, 1, V(g === 'c1' ? '#d6cab4' : '#cbbfab'));
   for (const [a, b, c, d, z] of H.hung) block('c0', 'stucco', null, a, b, z, c, d, 3.62, IVORY); for (const q of H.soffit) { flat('c0', 'stucco', null, ...q, -1, IVORY); const n = q[2] - q[0] > .4 ? Math.round((q[3] - q[1]) / 1.6) : 0; for (let i = 0; i < n; i++) { const y = q[1] + (q[3] - q[1]) * (i + .5) / n, p = new Part(); p.add('glow', V('#ffdca8').map(v => v * 4), cyl(.05, .004, 16), [0, 0, 0], { noao: 1 }); place(p, 'c0', null, (q[0] + q[2]) / 2, y, q[4] - .005); } }
@@ -76,7 +79,7 @@ function windows() {
     for (const [lo, hi, M, col] of [[Zs[0] + t, Math.min(fz, z1 - t), 'pane', V('#a9b3b2')], [Math.max(fz, Zs[0] + t), z1 - t, 'glass', V('#5d6b70')]]) if (hi - lo > .02) { q.face(M, col, null, a + t, c - t, sink - .004, lo, hi, true); q.face(M, col, k, a + t, c - t, sink + .004, lo, hi, false); }
     if (w.hood && ax === 'h') q.box('stucco', IVORY, null, a - .12, c + .12, -L.HOODS.out, 0, z1 + .06, z1 + .06 + L.HOODS.thick);
     if (w.hood && ax === 'v') { const h = (z1 - z0) * (wet ? .3 : .36); q.box('metal', dk, null, a + .01, c - .01, .005, .06, z1 - .1, z1); for (let z = z1 - .1; z > z1 - h; z -= .05) q.box('metal', dk.map(v => v * 1.5), null, a + .02, c - .02, .02, .034, z - .046, z, .004); }
-    if (!wet && r && !['kitchen', 'mkitchen', 'laundry', 'stair2', 'driver', 'maid'].includes(k)) curtain(w, q, g, r);
+    if (!wet && r && !['kitchen', 'mkitchen', 'laundry', 'stair0', 'stair1', 'stair2', 'driver', 'maid'].includes(k)) curtain(w, q, g, r);
     else if (['driver', 'maid'].includes(k)) { q.box('linen', V('#b3a184'), k, a - .05, c + .05, TK + .02, TK + .035, z1 - (z1 - z0) * .45, z1 + .08); q.box('satin', WHITE, k, a - .06, c + .06, TK, TK + .06, z1 + .06, z1 + .12, .01); }
   }
 }
@@ -115,8 +118,13 @@ function door(d) {
 
 // ---------------------------------------------------------------- stair
 export const slopes = [];      // walkable planes: [x0,y0,x1,y1, z at x0, z at x1]
+const B_ = block, W_ = wall, P_ = poly, L_ = place;
 function stair() {
-  const S = H.stair, rise = 3.6 / S.n, [y0, y1] = [S.y0, S.y1], m0 = y0 + S.w, m1 = y1 - S.w, xe = S.x1 - S.land, tr = S.tread, ST = V('#e2d3bb'), RS = V('#f3ecdf');
+  const turned = H.stair.axis === 'y', [X0, Y1] = [H.stair.x0, H.stair.y1], loc = ([a, b, c, d]) => [Y1 - d, a - X0, Y1 - b, c - X0];
+  const S = turned ? { ...H.stair, x0: 0, y0: 0, x1: Y1 - H.stair.y0, y1: H.stair.x1 - X0, start: 0, top: loc(H.stair.top) } : H.stair;
+  const block = turned ? (g, m, k, a, b, z0, c, d, z1, ...o) => B_(g, m, k, X0 + b, Y1 - c, z0, X0 + d, Y1 - a, z1, ...o) : B_, wall = turned ? (g, m, k, ax, pos, n, a, b, ...o) => ax === 'v' ? W_(g, m, k, 'h', Y1 - pos, -n, X0 + a, X0 + b, ...o) : W_(g, m, k, 'v', X0 + pos, n, Y1 - b, Y1 - a, ...o) : W_;
+  const poly = turned ? (g, m, k, pts, [a, b, c], ...o) => P_(g, m, k, pts.map(([u, v, z]) => [X0 + v, Y1 - u, z]), [b, -a, c], ...o) : P_, place = turned ? (p, g, k, x, y, z) => L_(p, g, k, X0 + y, Y1 - x, z, -1) : L_, climb = (...q) => slopes.push(...(turned ? q.map(([a, b, c, d, za, zb]) => [X0 + b, Y1 - c, X0 + d, Y1 - a, zb, za, 'y']) : q));
+  const rise = 3.6 / S.n, [y0, y1] = [S.y0, S.y1], m0 = y0 + S.w, m1 = y1 - S.w, xe = S.x1 - S.land, tr = S.tread, ST = V('#e2d3bb'), RS = V('#f3ecdf');
   for (const f of [0, 1]) {
     const g = 'g' + f, k = 'stair' + f, z = Z.F[f], up = f ? 'c1' : 'c0';
     const step = (xa, xb, ya, yb, top, dir, sa, sb) => {      // dir +1: climbs east
@@ -128,17 +136,18 @@ function stair() {
     const zl = z + (S.up + 1) * rise; block(g, 'beige', k, xe - .025, y0, zl - .03, S.x1, y1, zl, ST, .004); wall(g, 'beige', k, 'v', xe, -1, m1, y1, zl - rise, zl - .03, RS); block(g, 'gyps', k, xe, y0, zl - .2, S.x1, y1, zl - .03, WHITE);
     for (let i = 0; i < S.dn; i++) { const x = xe - (i + 1) * tr, top = zl + (i + 1) * rise, s = q => zl + (xe - q) / tr * rise - under - .02; step(x, x + tr, y0, m0, top, -1, s(x), s(x + tr)); }
     const [a, b, c, d] = S.top, zt = Z.F[f + 1]; block(g, 'beige', k, a, b, zt - .03, c + .025, d, zt, ST, .004); wall(g, 'beige', k, 'v', c, 1, b, d, zt - rise, zt - .03, RS); block(g, 'gyps', k, a, b, zt - .2, c, d, zt - .03, WHITE);
-    slopes.push([S.start - .28, m1 - .1, xe, y1, z, zl], [xe, y0, S.x1, y1, zl, zl], [c, y0, xe, m0 + .1, zt, zl], [a, b, c, d, zt, zt]);
+    climb([S.start - .28, m1 - .1, xe, y1, z, zl], [xe, y0, S.x1, y1, zl, zl], [c, y0, xe, m0 + .1, zt, zl], [a, b, c, d, zt, zt]);
     // handrails: round oak on thin dark posts, both sides
     const rail = (pts, post, wallSide) => { const p = new Part(); p.add('oak', '#7a5438', tube(pts, .024, 10), null, { noao: 1 }); if (wallSide) for (const q of [.12, .5, .88]) { const L = pts.length - 1, u = q * L, i = Math.min(L - 1, Math.floor(u)), t = u - i, A = pts[i].map((v, n) => v + (pts[i + 1][n] - v) * t); p.box('metal', DARK, A[0] - .008, wallSide > 0 ? A[1] - .07 : A[1], A[2] - .05, A[0] + .008, wallSide > 0 ? A[1] : A[1] + .07, A[2] - .03); } for (const [x, y, z0, z1] of post) p.box('metal', DARK, x - .006, y - .006, z0, x + .006, y + .006, z1, 0, { noao: 1 }); place(p, g, k, 0, 0, 0); };
     const h = .92, up1 = x => z + rise + (x - S.start) / tr * rise, dn1 = x => zl + rise + (xe - x) / tr * rise, posts1 = y => { const o = []; for (let i = 0; i < S.up; i++) for (const t of [.05, .143, .236]) { const x = S.start + i * tr + t; o.push([x, y, z + (i + 1) * rise, up1(x) + h - .1]); } return o; }, yc = (m0 + m1) / 2;
     rail([[S.start - .2, yc + .03, z + h + .02], [S.start, yc + .03, z + rise + h - .1], [xe - .02, yc + .03, up1(xe - .02) + h - .1]], [...posts1(yc + .03), [S.start - .15, yc + .03, z, z + h]]);
-    rail([[S.start - .2, y1 + .05, z + h + .02], [S.start, y1 + .05, z + rise + h - .1], [xe, y1 + .05, up1(xe) + h - .1], [xe + .18, y1 + .05, zl + h], [S.x1 - .02, y1 + .05, zl + h]], f ? [...posts1(y1 + .05), ...Array.from({ length: 12 }, (_, i) => [xe + .05 + i * .095, y1 + .05, zl, zl + h])] : [...posts1(y1 + .05), ...Array.from({ length: 12 }, (_, i) => [xe + .05 + i * .095, y1 + .05, zl, zl + h])]);
-    block(g, 'beige', k, xe, y1, zl - .2, S.x1, y1 + .1, zl, ST);
+    if (turned) rail([[S.start - .1, y1 - .07, z + h + .02], [S.start, y1 - .07, z + rise + h - .1], [xe, y1 - .07, up1(xe) + h - .1]], [], -1);      // walls on both sides
+    else rail([[S.start - .2, y1 + .05, z + h + .02], [S.start, y1 + .05, z + rise + h - .1], [xe, y1 + .05, up1(xe) + h - .1], [xe + .18, y1 + .05, zl + h], [S.x1 - .02, y1 + .05, zl + h]], f ? [...posts1(y1 + .05), ...Array.from({ length: 12 }, (_, i) => [xe + .05 + i * .095, y1 + .05, zl, zl + h])] : [...posts1(y1 + .05), ...Array.from({ length: 12 }, (_, i) => [xe + .05 + i * .095, y1 + .05, zl, zl + h])]);
+    if (!turned) block(g, 'beige', k, xe, y1, zl - .2, S.x1, y1 + .1, zl, ST);
     rail([[xe - .02, yc - .03, dn1(xe - .02) + h - .1], [c, yc - .03, dn1(c) + h - .1], [a + .05, yc - .03, zt + h]], [...Array.from({ length: S.dn * 3 }, (_, i) => { const n = Math.floor(i / 3), x = xe - n * tr - [.05, .143, .236][i % 3]; return [x, yc - .03, zl + (n + 1) * rise, dn1(x) + h - .1]; }), [c - .1, yc - .03, zt, zt + h], [a + .06, yc - .03, zt, zt + h]]);
     rail([[xe, y0 + .07, dn1(xe) + h - .1], [c, y0 + .07, dn1(c) + h - .1], [a, y0 + .07, zt + h]], [], 1);
   }
-  const p = new Part(), y = [20.15, 21.3], x = 7.65, zz = F2; p.add('oak', '#7a5438', tube([[x, y[0], zz + 1], [x, y[1] - .02, zz + 1]], .024, 10), null, { noao: 1 }).box('metal', DARK, x - .02, y[0], zz + .05, x + .02, y[1], zz + .08); for (let v = y[0] + .03; v < y[1]; v += .095) p.box('metal', DARK, x - .006, v, zz + .05, x + .006, v + .012, zz + .98, 0, { noao: 1 }); place(p, 'c1', 'stair2', 0, 0, 0);
+  const p = new Part(), y = turned ? [1.05, 2.2] : [20.15, 21.3], x = turned ? -.05 : 7.65, zz = F2; p.add('oak', '#7a5438', tube([[x, y[0], zz + 1], [x, y[1] - .02, zz + 1]], .024, 10), null, { noao: 1 }).box('metal', DARK, x - .02, y[0], zz + .05, x + .02, y[1], zz + .08); for (let v = y[0] + .03; v < y[1]; v += .095) p.box('metal', DARK, x - .006, v, zz + .05, x + .006, v + .012, zz + .98, 0, { noao: 1 }); place(p, 'c1', 'stair2', 0, 0, 0);
 }
 
 // ---------------------------------------------------------------- yard, fence, gates, street

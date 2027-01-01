@@ -50,21 +50,21 @@ function fit() {      // a label wider than its room shows the name only
 
 // the 3D house loads when it is first opened and rests while another tab is in front
 function walk(on) {
-  let f = $('walk').firstChild; if (on && !f) { f = el('iframe', { src: 'walk/?embed=1', title: 'مجسّم البيت', allow: 'fullscreen; gyroscope; accelerometer' }); $('walk').append(f); }
+  let f = $('walk').firstChild; if (on && f?.dataset.v !== ver) { f = el('iframe', { src: 'walk/?embed=1' + (ver === 'v2' ? '' : '&v=' + ver), title: 'مجسّم البيت', allow: 'fullscreen; gyroscope; accelerometer' }); f.dataset.v = ver; $('walk').replaceChildren(f); }      // one house in memory at a time
   f?.contentWindow?.postMessage(on ? 'run' : 'rest', '*');
 }
 
 // ------------------------------------------------------------------- open what the address says
 function open() {
   const [m, v] = location.hash.slice(1).split('/'); ver = all.includes(v) ? v : all[0]; mode = $(m)?.tagName === 'SECTION' ? m : 'plan';
-  const flat = !!PLANS[ver].flat, only = m => flat && (m === 'walk' || m === 'build'); if (only(mode)) mode = 'plan';      // versions 1 and 3 have a plan and a cost only
+  const only = m => PLANS[ver].hide.includes(m); if (only(mode)) mode = 'plan';      // some versions have a plan and a cost only
   document.querySelectorAll('nav button').forEach(b => { b.hidden = only(b.dataset.mode); });
   document.querySelectorAll('main>section').forEach(s => { s.hidden = s.id !== mode; }); press('nav button', b => b.dataset.mode === mode); press('.versions button', b => b.dataset.v === ver);
-  if (mode === 'plan') plan(); else if (mode === 'cost') Cost.show($('bill')); else if (mode === 'walk') walk(true); else Pack.build($('pack'));
+  if (mode === 'plan') plan(); else if (mode === 'cost') Cost.show($('bill')); else if (mode === 'walk') walk(true); else Pack.build($('pack'), ver);
   if (mode !== 'walk') walk(false); slide();
 }
 document.querySelectorAll('nav button').forEach(b => { b.onclick = () => go(b.dataset.mode, ver); });
-document.querySelectorAll('.versions').forEach(g => { g.hidden = all.length < 2; g.append(...[...all].sort().map(v => { const b = el('button', { textContent: 'النسخة ' + ar(v.slice(1)), onclick: () => go(mode, v) }); b.dataset.v = v; return b; })); });
+document.querySelectorAll('.versions').forEach(g => { g.hidden = all.length < 2; g.append(...[...all].sort().map(v => { const b = el('button', { textContent: PLANS[v].name || 'النسخة ' + ar(v.slice(1)), onclick: () => go(mode, v) }); b.dataset.v = v; return b; })); });
 new ResizeObserver(fit).observe($('sheet')); addEventListener('resize', slide); document.fonts?.ready.then(() => { slide(); fit(); });
 addEventListener('hashchange', open); open();
 addEventListener('load', () => { for (const v of all) PLANS[v].img.forEach((_, f) => drawing(v, f)); });      // the other floors, ready before they are asked for

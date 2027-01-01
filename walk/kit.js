@@ -1,6 +1,7 @@
 // Shapes, materials and the light lookup. Everything is built in plan coordinates: x east, y north, z up, metres.
 import * as T from './three/three.module.min.js';
-import H from './house.js';
+const at = new URLSearchParams(location.search).get('v'); export const BASE = /^v\d+$/.test(at || '') && at !== 'v2' ? at + '/' : '';      // version 2 lives here, every other version in its own folder
+const { default: H } = await import(`./${BASE}house.js`);
 export { T, H };
 export const rng = (s => () => ((s = Math.imul(s ^ s >>> 15, 2246822519) + 0x9e3779b9 | 0) >>> 0) / 4294967296)(77);
 export const lin = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; };
